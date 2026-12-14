@@ -43,11 +43,11 @@
 ## Context and delegation
 - Convention docs: read on demand only the ones relevant to the task
   (index in the repo's `CLAUDE.local.md`), never all of them up front.
-- The main session holds the context and decisions. Delegate a change that
-  can stand as a separate brief (own files and acceptance check) and repays
-  a subagent re-reading code; small or coupled edits stay inline. By
-  goal: search →
-  **Explore**; implement → **`second-brain:implementer`**; tests →
+- Delegation (standing instruction: overrides the default "don't spawn
+  agents unless asked"). The main session holds context and decisions;
+  delegate a change that can stand as a separate brief (own files and
+  acceptance check) and is worth a subagent re-reading code; small or
+  coupled edits stay inline. By goal: search → **Explore**; implement → **`second-brain:implementer`**; tests →
   **`second-brain:tester`**; diff review → **`/code-review`**. The subagents
   are **generic-role** and detect the repo's stack — conventions live in its
   `CLAUDE.local.md`. Briefs carry acceptance criteria + 0–2 skills from
@@ -60,11 +60,8 @@
   solves it well** (detail in `MODEL-ROUTING.md` and `MULTI-AGENT.md` in the
   method docs). Explore inherits the session model, so always pass `model`:
   quick → `haiku`, medium → `sonnet`, very thorough → `opus`.
-- Explore delegation (standing instruction: it overrides the default "don't
-  spawn agents unless asked"): delegate open-ended searches
-  (unknown files, or many to read: "how does X work?"); known files or
-  symbols stay inline.
-  The brief carries what the session knows (Explore sees no conversation).
+- Explore: delegate open-ended searches (unknown files, or many to read:
+  "how does X work?"); a known file or symbol stays inline. The brief carries what the session knows (Explore sees no conversation).
 - Verify the subagent's report before considering the task done. In the
   `/second-brain:start` report, name which skill/role and which model will be
   used.
