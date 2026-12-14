@@ -84,7 +84,7 @@ check "no plugin data: exit 0" "0" "$RC"
 has "no plugin data: rules emitted" "Always-active rules" "$OUT"
 
 OUT="$(printf '{}' | env -i PATH="$PATH" HOME="$SANDBOX/home" CLAUDE_PLUGIN_OPTION_VAULT="$VAULT" bash "$HOOK")"
-has "no PLUGIN_ROOT: derived from script dir" "Method docs: $REPO_ROOT/hooks/../method" "$OUT"
+has "no PLUGIN_ROOT: derived from script dir" "Method docs: $REPO_ROOT/method" "$OUT"
 has "no PLUGIN_ROOT: rules emitted" "Always-active rules" "$OUT"
 
 run_hook '{"session_id":"old1"}' >/dev/null
@@ -121,6 +121,19 @@ touch -t 200001010000 "$SANDBOX/data/sessions/cur1.start" "$SANDBOX/data/session
 run_hook '{"session_id":"cur1"}' >/dev/null
 [ -e "$SANDBOX/data/sessions/cur1.start" ] && [ -e "$SANDBOX/data/sessions/cur1.reminded" ] && pass "current sid's old .start/.reminded survive prune" || fail "current sid files pruned"
 [ ! -e "$SANDBOX/data/sessions/other1.reminded" ] && pass "other sid's old .reminded still pruned" || fail "other old .reminded kept"
+
+# garbage / non-UTF-8 stdin: exit 0, rules still emitted, no traceback
+ERR="$(printf '\377\376' | env -i PATH="$PATH" HOME="$SANDBOX/home" CLAUDE_PLUGIN_ROOT="$REPO_ROOT" CLAUDE_PLUGIN_OPTION_VAULT="$VAULT" bash "$HOOK" 2>&1 >/dev/null)"; RC=$?
+check "non-UTF-8 stdin: exit 0" "0" "$RC"
+check "non-UTF-8 stdin: no stderr" "" "$ERR"
+
+# Python missing: the stub copied next to a finder that finds nothing prints exactly the warning
+mkdir -p "$SANDBOX/nopy/hooks"
+cp "$HOOK" "$SANDBOX/nopy/hooks/session-start"
+printf 'SB_PY=""\nreturn 1\n' > "$SANDBOX/nopy/hooks/find-python"
+OUT="$(printf '{}' | env -i PATH=/nonexistent HOME="$SANDBOX/home" /bin/bash "$SANDBOX/nopy/hooks/session-start")"; RC=$?
+check "no Python: exit 0" "0" "$RC"
+check "no Python: warning JSON" '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"second-brain: rules not loaded — install Python 3.9+"}}' "$OUT"
 
 echo "Passed: $PASS_COUNT  Failed: $FAIL_COUNT"
 [ "$FAIL_COUNT" -eq 0 ]

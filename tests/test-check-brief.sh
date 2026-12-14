@@ -127,6 +127,15 @@ T1="$(date +%s)"
 check "large transcript: ok, no output" "" "$OUT"
 [ $((T1 - T0)) -le 2 ] && pass "large transcript: under 2s" || fail "large transcript: took $((T1 - T0))s"
 
+# CRLF transcripts are judged like LF ones
+CRLF="$SANDBOX/crlf.jsonl"
+sed 's/$/\r/' "$FX/brief-missing-evidence.jsonl" > "$CRLF"
+OUT="$(run_hook "$(in_for "$CRLF")")"
+has "CRLF transcript: block" '"decision":"block"' "$OUT"
+sed 's/$/\r/' "$FX/brief-ok.jsonl" > "$CRLF"
+OUT="$(run_hook "$(in_for "$CRLF")")"
+check "CRLF transcript: ok, no output" "" "$OUT"
+
 # same results under /bin/bash (3.2 on macOS)
 if [ -x /bin/bash ]; then
   OUT="$(in_for "$FX/brief-missing-evidence.jsonl" | env -i PATH="$PATH" HOME="$SANDBOX/home" /bin/bash "$HOOK")"

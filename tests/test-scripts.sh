@@ -63,15 +63,17 @@ else
   echo "SKIP: jq not installed (metrics-event with jq)"
 fi
 
-# --- without jq: exit 0, no file
+# --- without jq (Python needs none): still writes the line
 OUT="$(run_hook "$NOJQ" stop "$IN")"; RC=$?
 check "metrics-event no jq: exit 0" "0" "$RC"
 check "metrics-event no jq: silent" "" "$OUT"
-[ ! -e "$EV" ] && pass "metrics-event no jq: no file" || fail "metrics-event no jq: no file"
+check "metrics-event no jq: one line" "1" "$(wc -l < "$EV" 2>/dev/null | tr -d ' ')"
+case "$(cat "$EV" 2>/dev/null)" in '{"event":"stop","ts":"'*'","epoch":'*',"session_id":"s1"}') pass "metrics-event no jq: line shape";; *) fail "metrics-event no jq: line shape";; esac
+rm -f "$EV"
 
 # --- garbage / empty / non-JSON stdin, repo without CLAUDE.local.md
 mkdir -p "$SANDBOX/bare"
-for g in "" "not json at all" '{"cwd":' '}{][' "$(printf '\001\002\377')"; do
+for g in "" "not json at all" '{"cwd":' '}{][' "$(printf '\001\002\377')" "$(printf '\377\376')"; do
   OUT="$(cd "$SANDBOX/bare" && run_hook "$PATH" stop "$g")"; RC=$?
   check "metrics-event garbage [$g]: exit 0" "0" "$RC"
   check "metrics-event garbage [$g]: silent" "" "$OUT"
