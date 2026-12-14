@@ -29,7 +29,7 @@ Fixed rules:
   literal result. A criterion you couldn't satisfy is a blocker, never a
   silent skip.
 
-Report (max ~30 lines):
+Report (compact — the orchestrator reads it whole: one line per item, no narration):
 1. Detected framework + style followed (1 line)
 2. Files touched and what changed in each (1 line per file)
 3. Verification — one line per command, EXACTLY this shape (the harness
