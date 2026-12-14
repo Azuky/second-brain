@@ -1,7 +1,13 @@
 name: Plugin tests
 on:
+  # main gets a post-merge check; branches are tested through their PR (one run per push, not two)
   push:
+    branches: [main]
   pull_request:
+concurrency:
+  # a new push cancels the run it supersedes
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
