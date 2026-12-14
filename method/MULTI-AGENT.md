@@ -76,7 +76,7 @@ integrated and aren't maintained:
 
 | Role | Covered by | Notes |
 |---|---|---|
-| Search, read, summarize, verify state | **Explore** (native subagent, read-only) | Optimized for sweeps: reads excerpts, not whole files. Inherits the parent model unless `model` is passed: quick → `haiku`, medium → `sonnet`, very thorough → `opus`. Anything beyond a single lookup is delegated to it (rules.md) |
+| Search, read, summarize, verify state | **Explore** (native subagent, read-only) | Optimized for sweeps: reads excerpts, not whole files. Inherits the parent model unless `model` is passed: quick → `haiku`, medium → `sonnet`, very thorough → `opus`. Open-ended searches are delegated to it (rules.md) |
 | Review a diff against conventions | **/code-review** (native) | Multi-level; needs no own definition |
 
 The work ones are defined **once at the personal level** in

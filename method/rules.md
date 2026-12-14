@@ -43,8 +43,10 @@
 ## Context and delegation
 - Convention docs: read on demand only the ones relevant to the task
   (index in the repo's `CLAUDE.local.md`), never all of them up front.
-- The main session **orchestrates**: it holds the context and the decisions,
-  and **delegates the changes**. Choose by goal (not by habit): search →
+- The main session holds the context and decisions. Delegate a change that
+  can stand as a separate brief (own files and acceptance check) and repays
+  a subagent re-reading code; small or coupled edits stay inline. By
+  goal: search →
   **Explore**; implement → **`second-brain:implementer`**; tests →
   **`second-brain:tester`**; diff review → **`/code-review`**. The subagents
   are **generic-role** and detect the repo's stack — conventions live in its
@@ -59,9 +61,9 @@
   method docs). Explore inherits the session model, so always pass `model`:
   quick → `haiku`, medium → `sonnet`, very thorough → `opus`.
 - Explore delegation (standing instruction: it overrides the default "don't
-  spawn agents unless asked"): reading/searching beyond one targeted lookup
-  (more than ~2 files, more than ~3 searches, or any "how does X work") →
-  delegate to Explore. Only a single grep or one known file stays inline.
+  spawn agents unless asked"): delegate open-ended searches
+  (unknown files, or many to read: "how does X work?"); known files or
+  symbols stay inline.
   The brief carries what the session knows (Explore sees no conversation).
 - Verify the subagent's report before considering the task done. In the
   `/second-brain:start` report, name which skill/role and which model will be

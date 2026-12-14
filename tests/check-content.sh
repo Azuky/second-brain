@@ -105,7 +105,7 @@ fi
 hits="$(grep -rniE 'plan mode|plan-mode' method/rules.md skills method/PROJECT-BRIEF.template.md method/MULTI-AGENT.md 2>/dev/null)"
 if [ -z "$hits" ]; then pass "no plan mode in rules/skills/templates"; else fail "plan mode mentioned: $hits"; fi
 if grep -qiE 'Enter \**plan mode' method/README.md; then fail "README tells to enter plan mode"; else pass "README does not enter plan mode"; fi
-for k in 'superpowers:brainstorming' 'superpowers:writing-plans' 'specs/<YYYY-MM-DD>' 'docs/superpowers/' 'quick → `haiku`' 'medium → `sonnet`' 'very thorough → `opus`' 'EnterPlanMode' 'standing instruction' '~2 files'; do
+for k in 'superpowers:brainstorming' 'superpowers:writing-plans' 'specs/<YYYY-MM-DD>' 'docs/superpowers/' 'quick → `haiku`' 'medium → `sonnet`' 'very thorough → `opus`' 'EnterPlanMode' 'standing instruction' 'open-ended' 'separate brief'; do
   if grep -qF -- "$k" method/rules.md; then pass "rules.md has $k"; else fail "rules.md missing $k"; fi
 done
 grep -qF 'superpowers:writing-plans' skills/kickoff/SKILL.md && pass "kickoff uses writing-plans" || fail "kickoff missing writing-plans"
