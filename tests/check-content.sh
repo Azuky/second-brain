@@ -87,6 +87,12 @@ for spec in reviewer-code:/code-review reviewer-security:/security-review; do
   if grep -qF "$c" "$f" 2>/dev/null; then pass "$a: runs $c"; else fail "$a: does not run $c"; fi
   if grep -qiE 'fails?.*(own checks|COVERAGE)|COVERAGE.*fail' "$f" 2>/dev/null; then pass "$a: built-in failure rule"; else fail "$a: no built-in failure rule"; fi
 done
+for spec in "reviewer-ui:no visible change" "reviewer-ux:no user-facing change"; do
+  a="${spec%%:*}"; s="${spec#*:}"; f="agents/$a.md"
+  for t in 'code only' 'new_page' "$s"; do
+    if grep -qiF "$t" "$f" 2>/dev/null; then pass "$a: has '$t'"; else fail "$a: missing '$t'"; fi
+  done
+done
 if grep -qE 'max|ultra' agents/reviewer-code.md 2>/dev/null && grep -qF -- '--fix' agents/reviewer-code.md; then
   pass "reviewer-code: forbids max/ultra/--fix"; else fail "reviewer-code: max/ultra/--fix rule missing"; fi
 
