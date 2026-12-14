@@ -1,17 +1,20 @@
 # Personal working method
 
 ## Brain
-- All method state lives in the vault (see Paths below); a project's state is
-  `<vault>/projects/<project>/` (exact path in the repo's `CLAUDE.local.md`).
+- All method state lives in the vault (see Paths below).
+- Current project state: `<vault>/projects/<project>/`; the exact path is
+  given by each repo's `CLAUDE.local.md`.
 
 ## Always-active rules
-- Code change → never the native `EnterPlanMode`; plan with superpowers and
-  get human approval before touching files. Large (>~5 steps or several
-  sessions): `superpowers:brainstorming` (spec) then `superpowers:writing-plans`;
-  brief: `superpowers:writing-plans` only. Specs/plans start with frontmatter
-  `type: spec`/`type: plan` + `date:`; skip "commit the spec". Save to
-  `<vault>/projects/<project>/specs/<YYYY-MM-DD>-<task>-design.md` and
-  `.../plans/<YYYY-MM-DD>-<task>.md`, never
+- Task that modifies code → never the native `EnterPlanMode`; plan with
+  superpowers and get human approval before touching files. Large (several
+  sessions or >~5 steps): `superpowers:brainstorming` (design spec) then
+  `superpowers:writing-plans`. Brief: `superpowers:writing-plans` only.
+  Saved specs/plans start with frontmatter `type: spec`/`type: plan` + `date:`;
+  skip superpowers' "commit the spec" step.
+  Save the spec in
+  `<vault>/projects/<project>/specs/<YYYY-MM-DD>-<task>-design.md` and the
+  plan in `<vault>/projects/<project>/plans/<YYYY-MM-DD>-<task>.md`, never in
   superpowers' default `docs/superpowers/`.
 - **Act, then report** (no approval needed; name each action in the reply):
   installing dependencies; creating and switching branches; `git add` +
@@ -23,39 +26,46 @@
   work (`reset --hard`, `checkout -- <file>`, `clean`, `stash drop`);
   deleting files git can't restore (untracked, ignored, or with uncommitted
   edits); anything touching `.env`.
-- **PRs per project:** before opening a PR/MR, read the project's `hub.md`
-  frontmatter. `delivery: ask` → show title, description and diff
+- **PRs per project:** right before opening a PR/MR, read the project's
+  `hub.md` frontmatter. `delivery: ask` → show title, description and diff
   and wait for a yes. Absent → open it and report.
 - Feature/fix on its own branch (`feat/<topic>`, `fix/<topic>`), never
-  directly on `main`/`master`. The vault (notes repo) backs up to its own default branch.
-- Design decisions: always with the human present.
-- Secrets: never read or record token/credential values — only variable
-  names and where to obtain them.
+  directly on `main`/`master`. The vault is a notes repo: its backup
+  commits and pushes to its own default branch.
+- Design decisions: always with the human present. No one decides downward.
+- Secrets: never read or record values of tokens/credentials — only the
+  names of variables and where to obtain their values.
 
 ## Context and delegation
-- Convention docs: read only the relevant ones, on demand (index in the
-  repo's `CLAUDE.local.md`).
-- The main session **orchestrates**: it holds the context and decisions and
-  **delegates the changes**. Choose by goal: search →
+- Convention docs: read on demand only the ones relevant to the task
+  (index in the repo's `CLAUDE.local.md`), never all of them up front.
+- The main session **orchestrates**: it holds the context and the decisions,
+  and **delegates the changes**. Choose by goal (not by habit): search →
   **Explore**; implement → **`second-brain:implementer`**; tests →
-  **`second-brain:tester`**; diff review → **`/code-review`**. Subagents are
-  **generic-role** and detect the repo's stack. Briefs carry acceptance
-  criteria + 0–2 skills from `SKILLS-REGISTRY.md`.
+  **`second-brain:tester`**; diff review → **`/code-review`**. The subagents
+  are **generic-role** and detect the repo's stack — conventions live in its
+  `CLAUDE.local.md`. Briefs carry acceptance criteria + 0–2 skills from
+  `SKILLS-REGISTRY.md` in the method docs.
 - Code destined for a commit/MR → `/second-brain:gate` on the integrated diff;
-  only a READY verdict enables the commit.
-- Model by use (Explore→by thoroughness · Implementer→Sonnet · Reasoner→Opus):
-  delegate to the **cheapest model that solves it well** (`MODEL-ROUTING.md`,
-  `MULTI-AGENT.md`). Explore inherits the session model: always pass
-  `model` (quick → `haiku`, medium → `sonnet`, very thorough → `opus`).
-- Explore delegation (standing instruction: overrides "don't spawn agents
-  unless asked"): beyond one targeted lookup (more than ~2 files, ~3
-  searches, any "how does X work") → Explore. A single grep or
-  one known file stays inline. The brief carries the session's context.
-- Verify the subagent's report before calling the task done. The
-  `/second-brain:start` report names the skill/role and model.
+  only a READY verdict enables the commit (detail in the
+  gate skill).
+- Model by use (Explore→by thoroughness · Implementer→Sonnet ·
+  Reasoner→Opus): every delegable task goes to the **cheapest model that
+  solves it well** (detail in `MODEL-ROUTING.md` and `MULTI-AGENT.md` in the
+  method docs). Explore inherits the session model, so always pass `model`:
+  quick → `haiku`, medium → `sonnet`, very thorough → `opus`.
+- Explore delegation (standing instruction: it overrides the default "don't
+  spawn agents unless asked"): reading/searching beyond one targeted lookup
+  (more than ~2 files, more than ~3 searches, or any "how does X work") →
+  delegate to Explore. Only a single grep or one known file stays inline.
+  The brief carries what the session knows (Explore sees no conversation).
+- Verify the subagent's report before considering the task done. In the
+  `/second-brain:start` report, name which skill/role and which model will be
+  used.
 
 ## Sessions
 - Open a session: `/second-brain:start`. Close each task or the session:
-  `/second-brain:close` — mandatory before the next task or stopping.
-- Model and effort are fixed on opening; changing them mid-way **invalidates
-  the cache** → at the close→start break.
+  `/second-brain:close` — mandatory before moving to the next task or stopping.
+- Model and effort are fixed when opening; changing them mid-way **invalidates
+  the cache** → do it at the `/second-brain:close`→`/second-brain:start` break.
+  Context pruning and detail in `MODEL-ROUTING.md` in the method docs.

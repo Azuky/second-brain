@@ -48,7 +48,11 @@ Vault: `${user_config.vault}`.
      `Read(//**/.env)`, `Read(//**/.env.local)`, `Read(//**/.env.*.local)`,
      `Read(//**/.env.development)`, `Read(//**/.env.production)`,
      `Read(//**/.env.test)`, `Read(//**/.env.staging)`,
-     `Read(//**/.env.workspace)`, the same eight with `Edit(...)`,
+     `Read(//**/.env.workspace)`,
+     `Edit(//**/.env)`, `Edit(//**/.env.local)`, `Edit(//**/.env.*.local)`,
+     `Edit(//**/.env.development)`, `Edit(//**/.env.production)`,
+     `Edit(//**/.env.test)`, `Edit(//**/.env.staging)`,
+     `Edit(//**/.env.workspace)`,
      `Read(//**/*.pem)`, `Read(//**/*.key)`, `Read(//**/secrets/**)`,
      `Read(//**/credentials/**)`, `Read(//**/.aws/**)`, `Read(//**/.ssh/**)`,
      `Read(//**/secrets.*/**)`, `Edit(//**/secrets.*/**)`.
