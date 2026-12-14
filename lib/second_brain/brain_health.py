@@ -38,7 +38,8 @@ def main(argv):
 
     skip = tuple(os.path.join(vault, d) + os.sep for d in ("method", ".obsidian", ".trash"))
     files = sorted(p for p in walk_files(vault) if p.endswith(".md") and not p.startswith(skip))
-    rel = {p: p[len(vault):].lstrip("/\\") for p in files}
+    # forward slashes on every OS, so the "/plans/"-style checks and the printed paths match
+    rel = {p: os.path.relpath(p, vault).replace(os.sep, "/") for p in files}
     base = {p: os.path.basename(p)[:-3] for p in files}
     basenames = set(base.values())
     print("🧠 brain-health — %s" % vault)
@@ -81,7 +82,7 @@ def main(argv):
             orphans.append("   ✗ orphan (no incoming links): %s" % r)
 
     for p in files:
-        if p.endswith("/CONTEXT.md"):
+        if os.path.basename(p) == "CONTEXT.md":
             with open(p, "rb") as f:
                 n = f.read().count(b"\n")
             if n > 150:
@@ -89,7 +90,8 @@ def main(argv):
 
     for p in sorted(q for q in walk_files(vault) if q.endswith(".md")):
         if any(SECRET.search(ln) for ln in read_lines(p)):
-            secrets.append("   ⚠ possible secret in: %s (review by hand)" % p[len(vault):].lstrip("/\\"))
+            secrets.append("   ⚠ possible secret in: %s (review by hand)"
+                           % os.path.relpath(p, vault).replace(os.sep, "/"))
 
     issues = 0
     print()
