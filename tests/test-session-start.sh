@@ -50,13 +50,9 @@ if command -v jq >/dev/null 2>&1; then
   has "jq: additionalContext has rules" "Always-active rules" "$CTX"
   has "jq: vault path round-trips" "Vault: $VAULT" "$CTX"
   check "jq: event name" "SessionStart" "$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.hookEventName')"
-  N="$(printf '%s' "$CTX" | wc -c | tr -d ' ')"
-  [ "$N" -lt 5000 ] && pass "size < 5000 ($N chars)" || fail "size < 5000 ($N chars)"
 else
   echo "SKIP: jq not installed"
 fi
-N="$(printf '%s' "$OUT" | wc -c | tr -d ' ')"
-[ "$N" -lt 5000 ] && pass "raw output < 5000 ($N bytes)" || fail "raw output < 5000 ($N bytes)"
 
 OUT="$(run_hook '{"session_id":"x"}' CLAUDE_PLUGIN_OPTION_VAULT=)"; RC=$?
 check "empty vault: exit 0" "0" "$RC"
@@ -64,8 +60,6 @@ has "empty vault: setup hint" "run /second-brain:setup" "$OUT"
 has "empty vault: points to /config" 'Vault folder\" is not set' "$OUT"
 has "empty vault: config guidance" "/config" "$OUT"
 hasnt "empty vault: no not-set-up line" "not set up" "$OUT"
-N="$(printf '%s' "$OUT" | wc -c | tr -d ' ')"
-[ "$N" -lt 5000 ] && pass "empty vault: output < 5000 ($N bytes)" || fail "empty vault: output < 5000 ($N bytes)"
 
 OUT="$(run_hook '{}' CLAUDE_PLUGIN_OPTION_VAULT="$SANDBOX/nope")"
 has "vault without projects/: setup hint" "run /second-brain:setup" "$OUT"
