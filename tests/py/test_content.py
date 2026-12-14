@@ -208,10 +208,10 @@ class TestMethodDocs(unittest.TestCase):
     def test_skeleton_home(self):
         self.assertTrue(rd("vault-skeleton/home.md"))
 
-    def test_close_telemetry_gated_on_jq(self):
-        # Ported as-is from check-content.sh section 8 ("close: telemetry gated on jq"); a later task changes it.
+    def test_close_telemetry_always_runs(self):
         t = rd("skills/close/SKILL.md")
-        self.assertTrue("CLAUDE_PLUGIN_ROOT}/method/scripts/collect-metrics.sh" in t and "jq" in t)
+        self.assertIn("CLAUDE_PLUGIN_ROOT}/method/scripts/collect-metrics.sh", t)
+        self.assertNotIn("jq", t)
 
 
 class TestHookRefs(unittest.TestCase):

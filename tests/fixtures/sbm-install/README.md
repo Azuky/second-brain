@@ -1,7 +1,7 @@
 # sbm-install fixture
 
 A frozen capture of a real `sbm install --yes` (sbm 4.1.0, English), used by
-`tests/test-migrate.sh` and `tests/test-setup.sh` after the `sbm` installer was
+`tests/py/test_migrate.py` and `tests/py/test_setup.py` after the `sbm` installer was
 removed from the repo. Source commit of the installer: `8f69f4f`
 (branch `feat/plugin`).
 

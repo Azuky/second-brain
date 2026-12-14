@@ -20,7 +20,7 @@ ceremonies, ~5 seconds of human input per closed task.
    Repos without `CLAUDE.local.md` log nothing.
 2. **Per-task collection** (`scripts/collect-metrics.sh`, invoked by
    `/second-brain:close`): parses the session transcript (`~/.claude/projects/…/*.jsonl`)
-   with `jq` — token usage per model, parent vs. sidechain (subagents) —
+   in Python — token usage per model, parent vs. sidechain (subagents) —
    and crosses it with this session's lines in `events.jsonl` (filtered by
    `session_id`) for durations. The human's `--task`/`--type`/`--estimate`
    args complete the record; the script emits the full line itself.

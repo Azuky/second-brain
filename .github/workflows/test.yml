@@ -36,7 +36,7 @@ jobs:
 
   validate:
     # Strict manifest validation with the real Claude Code CLI. The same
-    # ICON_MISSING-only tolerance as tests/check-content.sh (no plugin icon by
+    # ICON_MISSING-only tolerance as tests/py/test_content.py (no plugin icon by
     # user decision), because validation is run by that script.
     runs-on: ubuntu-latest
     steps:

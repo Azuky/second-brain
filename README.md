@@ -52,12 +52,15 @@ anything.
 
 ### Requirements
 
+- **Python 3.9 or newer** (standard library only, no packages). On a Mac it
+  comes with the developer tools (`xcode-select --install`); otherwise
+  `brew install python`. On Windows: `winget install Python.Python.3.13`.
+  Without it the session-start hook adds one line saying the rules are not
+  loaded, and the other hooks do nothing.
 - **macOS / Linux**: `bash` and `git` (already there on most systems).
 - **Windows**: install [Git for Windows](https://gitforwindows.org/). The hooks
   run through Git Bash; if it is missing they exit silently and do nothing.
-- **`jq`** is optional. It is only used for metrics (`hooks/metrics-event`,
-  `/second-brain:close` telemetry, the metrics scripts) and for the sbm
-  migration. Without it those parts are skipped quietly.
+- Set `SECOND_BRAIN_PYTHON=<path>` to force a specific interpreter.
 
 ## Migrating from `sbm`
 
@@ -81,11 +84,11 @@ If you sync your vault to a git remote, review it before making it public.
 ## Development
 
 ```bash
-bash tests/run-all.sh          # every tests/test-*.sh and tests/check-*.sh
-bash tests/check-content.sh   # strict validate; tolerates only ICON_MISSING
+bash tests/run-all.sh   # the whole unittest suite (tests/py); includes the strict
+                        # plugin validate, tolerating only ICON_MISSING
 ```
 
-CI runs the suites on macOS, Ubuntu and Windows (Git Bash) and validates the
+CI runs the suites on macOS, Ubuntu and Windows (Git Bash), on Python 3.9 and the newest 3.x, and validates the
 manifest with the real Claude Code CLI. The plugin ships without an icon by
 design, so `ICON_MISSING` is the one validation warning tolerated.
 
