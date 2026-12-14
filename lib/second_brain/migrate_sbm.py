@@ -150,6 +150,10 @@ def remove_block(lines, b, e):
     return out
 
 
+def inside(path, folder):
+    return os.path.normcase(path).startswith(os.path.normcase(folder) + os.sep)
+
+
 def mirror(backup, path):
     drive, rest = os.path.splitdrive(path)
     return os.path.join(backup, drive.replace(":", ""), rest.lstrip("/\\"))
@@ -229,14 +233,17 @@ def run(argv):
                 raise ValueError
         except Exception:
             die(7, "error: %s is not valid JSON" % manifest)
-        for rec_path, val in man.items():
+        method_dir = os.path.join(vault, "method")
+        for key, val in man.items():
             rec_sha = val if isinstance(val, str) else json.dumps(val, ensure_ascii=False)
-            if not rec_path:
+            if not key:
                 continue
-            if rec_path.endswith("#block"):
-                claude_md, block_sha_rec = rec_path[:-len("#block")], rec_sha
+            # sbm ran in Git Bash on Windows, so its keys may be MSYS paths (/c/Users/...)
+            if key.endswith("#block"):
+                claude_md, block_sha_rec = common.normalize_path(key[:-len("#block")]), rec_sha
                 continue
-            if rec_path.startswith(vault + "/method/"):
+            rec_path = common.normalize_path(key)
+            if inside(rec_path, method_dir):
                 continue
             if os.path.isfile(rec_path + ".new"):
                 keep_new.append(rec_path + ".new")
