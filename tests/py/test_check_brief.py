@@ -34,7 +34,8 @@ class CheckBriefTest(SandboxTest):
         return run([HOOK], stdin=stdin, cwd=cwd, env=clean_env(HOME=self.home))
 
     def in_for(self, path, extra=""):
-        return '{"session_id":"s1","cwd":"%s","agent_transcript_path":"%s"%s}' % (self.repo, path, extra)
+        base = json.dumps({"session_id": "s1", "cwd": self.repo, "agent_transcript_path": path})
+        return base[:-1] + extra + "}"
 
     def tmp(self, name, text):
         return write(os.path.join(self.box, name), text)
@@ -101,7 +102,7 @@ class CheckBriefTest(SandboxTest):
         self.assertEqual(r.text, "", "stop_hook_active: no output")
 
     def test_no_transcript_path(self):
-        r = self.hook('{"cwd":"%s"}' % self.repo)
+        r = self.hook(json.dumps({"cwd": self.repo}))
         self.assertEqual(r.rc, 0, "no transcript path: exit 0")
         self.assertEqual(r.text, "", "no transcript path: no output")
 
@@ -111,8 +112,8 @@ class CheckBriefTest(SandboxTest):
         self.assertEqual(r.text, "", "missing file: no output")
 
     def test_no_claude_local(self):
-        r = self.hook('{"cwd":"%s","agent_transcript_path":"%s"}'
-                      % (self.bare, os.path.join(FX, "brief-missing-evidence.jsonl")))
+        r = self.hook(json.dumps({"cwd": self.bare,
+                                  "agent_transcript_path": os.path.join(FX, "brief-missing-evidence.jsonl")}))
         self.assertEqual(r.text, "", "no CLAUDE.local.md: no output")
 
     def test_garbage(self):

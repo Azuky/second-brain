@@ -9,6 +9,7 @@ import unittest
 from unittest import mock
 
 from second_brain import common
+from tests.py.helpers import to_msys
 
 LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib")
 
@@ -144,7 +145,7 @@ class ProjectContextPath(unittest.TestCase):
 
     def test_backticked_spaced(self):
         path = self.ctx("my vault")
-        self.local("Live state: `%s/my vault/projects/p/CONTEXT.md`\n" % self.home)
+        self.local("Live state: `%s/my vault/projects/p/CONTEXT.md`\n" % to_msys(self.home))
         self.assertSamePath(common.project_context_path(self.repo), path)
         self.local("Live state: `~/my vault/projects/p/CONTEXT.md`\n")
         self.assertSamePath(common.project_context_path(self.repo), path)

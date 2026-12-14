@@ -40,9 +40,10 @@ class TestFindPython(SandboxTest):
         r = run(["-c", '. "$0"; rc=$?; printf "%s|%s|%s" "$rc" "$SB_PY" "$SB_ROOT"', FIND], env=e)
         out = r.both
         if os.name == "nt":  # Git Bash prints SB_ROOT as /d/a/..., the tests know REPO as D:\a\...
-            head, _, root = out.rpartition("|")
-            if _:
-                out = head + "|" + os.path.normpath(root_to_native(root))
+            parts = out.split("|")
+            if len(parts) == 3:
+                parts[1:] = [os.path.normpath(root_to_native(x)) if x else x for x in parts[1:]]
+                out = "|".join(parts)
         return out
 
     def test_override_wins(self):

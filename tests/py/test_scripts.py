@@ -7,7 +7,7 @@ import stat
 import subprocess
 import unittest
 
-from tests.py.helpers import BASH, FIXTURES, REPO, SandboxTest, clean_env, run, write
+from tests.py.helpers import BASH, FIXTURES, REPO, SandboxTest, clean_env, run, write, to_msys
 
 HOOK = os.path.join(REPO, "hooks", "metrics-event")
 HEALTH = os.path.join(REPO, "method", "scripts", "brain-health.sh")
@@ -38,7 +38,7 @@ class ScriptsTest(SandboxTest):
         os.makedirs(self.repo)
         os.makedirs(self.proj)
         write(os.path.join(self.proj, "CONTEXT.md"))
-        write(os.path.join(self.repo, "CLAUDE.local.md"), "state: see %s/CONTEXT.md\n" % self.proj)
+        write(os.path.join(self.repo, "CLAUDE.local.md"), "state: see %s/CONTEXT.md\n" % to_msys(self.proj))
         self.ev = os.path.join(self.proj, "metrics", "events.jsonl")
         self.inp = json.dumps({"session_id": "s1", "cwd": self.repo})
         # healthy vault with a space in its path
@@ -93,7 +93,7 @@ class ScriptsTest(SandboxTest):
         sp = os.path.join(self.box, "My Brain", "projects", "p")
         write(os.path.join(sp, "CONTEXT.md"))
         repo2 = os.path.join(self.box, "repo2")
-        write(os.path.join(repo2, "CLAUDE.local.md"), "state: see `%s/CONTEXT.md`\n" % sp)
+        write(os.path.join(repo2, "CLAUDE.local.md"), "state: see `%s/CONTEXT.md`\n" % to_msys(sp))
         r = self.hook(os.environ["PATH"], "stop", json.dumps({"session_id": "s2", "cwd": repo2}))
         self.assertEqual(r.rc, 0)
         self.assertEqual(r.text, "")

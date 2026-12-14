@@ -1,5 +1,6 @@
 """Shared helpers for the black-box suites: sandbox dirs and running the bash stubs."""
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -59,12 +60,23 @@ def clean_env(**extra):
     return env
 
 
+def to_msys(p):
+    """C:\\x\\y -> /c/x/y, the form Git Bash tools (and the old bash code) write; unchanged off Windows."""
+    if os.name != "nt":
+        return p
+    m = re.match(r"^([A-Za-z]):[\\/]?(.*)$", p)
+    return "/%s/%s" % (m.group(1).lower(), m.group(2).replace("\\", "/")) if m else p.replace("\\", "/")
+
+
 def run(args, stdin="", env=None, cwd=None, bash=True):
     """Run a script (through bash by default) and capture rc/stdout/stderr. stdin is str or bytes."""
     cmd = ([BASH] if bash else []) + list(args)
     data = stdin.encode("utf-8") if isinstance(stdin, str) else stdin
-    return Result(subprocess.run(cmd, input=data, env=env if env is not None else clean_env(),
-                                 cwd=cwd, capture_output=True))
+    env = dict(env if env is not None else clean_env())
+    if os.name == "nt":
+        # Git Bash started from a native process globs its arguments ({x} -> x): keep them verbatim
+        env["MSYS"] = (env.get("MSYS", "") + " noglob").strip()
+    return Result(subprocess.run(cmd, input=data, env=env, cwd=cwd, capture_output=True))
 
 
 def write(path, text="", mode="w"):

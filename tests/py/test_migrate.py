@@ -11,7 +11,8 @@ import re
 import shutil
 import unittest
 
-from tests.py.helpers import FIXTURES, REPO, SandboxTest, clean_env, run, write
+from second_brain import common
+from tests.py.helpers import FIXTURES, REPO, SandboxTest, clean_env, run, to_msys, write
 
 MATERIALIZE = os.path.join(FIXTURES, "sbm-install", "materialize")
 MIGRATE = os.path.join(REPO, "scripts", "migrate-sbm")
@@ -70,7 +71,7 @@ class MigrateTest(SandboxTest):
         self.ch, self.v, self.bk = (os.path.join(base, x) for x in ("claude-home", "vault", "backup"))
         self.man = os.path.join(self.ch, ".second-brain", "manifest.json")
         os.makedirs(os.path.join(base, "home"))
-        r = run([MATERIALIZE, self.ch, self.v], env=self.env)
+        r = run([MATERIALIZE, to_msys(self.ch), to_msys(self.v)], env=self.env)
         self.assertEqual(r.rc, 0, "materialize (%s): %s" % (n, r.both[-300:]))
         sp = os.path.join(self.ch, "settings.json")
         s = load(sp)
@@ -87,8 +88,9 @@ class MigrateTest(SandboxTest):
         return r.rc, r.both
 
     def removable(self):
-        keys = load(self.man).keys()
-        return [k for k in keys if not k.endswith("#block") and not k.startswith(self.v + "/method/")]
+        keys = [common.normalize_path(k) for k in load(self.man) if not k.endswith("#block")]
+        method = os.path.normcase(os.path.join(self.v, "method")) + os.sep
+        return [k for k in keys if not os.path.normcase(k).startswith(method)]
 
     def test_plan(self):
         self.make_fx("t1")
@@ -115,9 +117,9 @@ class MigrateTest(SandboxTest):
             f.write("my edit\n")
         write(os.path.join(self.ch, "commands", "start.md.new"), "pending\n")
         rc, out = self.mig("--claude-home", self.ch, "--vault", self.v, "--plan")
-        self.assertIn("  %s/commands/close.md" % self.ch, section(out, "KEEP (edited):"))
-        self.assertIn("  %s/commands/start.md.new" % self.ch, section(out, "KEEP (pending .new):"))
-        self.assertNotIn("  %s/commands/close.md" % self.ch, section(out, "REMOVE:"))
+        self.assertIn("  " + os.path.join(self.ch, "commands", "close.md"), section(out, "KEEP (edited):"))
+        self.assertIn("  " + os.path.join(self.ch, "commands", "start.md.new"), section(out, "KEEP (pending .new):"))
+        self.assertNotIn("  " + os.path.join(self.ch, "commands", "close.md"), section(out, "REMOVE:"))
         rc, out = self.mig("--claude-home", self.ch, "--vault", self.v, "--apply", "--backup-dir", self.bk)
         self.assertEqual(rc, 0)
         self.assertTrue(os.path.isfile(os.path.join(self.ch, "commands", "close.md")))

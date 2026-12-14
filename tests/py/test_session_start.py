@@ -44,8 +44,9 @@ class SessionStartTest(SandboxTest):
         r = self.hook('{"session_id":"abc"}')
         self.assertEqual(r.rc, 0, "normal: exit 0")
         self.assertTrue(r.text.startswith('{"hookSpecificOutput":'), "normal: JSON shape")
-        self.assertIn("Vault: " + self.vault, r.text, "normal: vault line (with spaces)")
-        self.assertIn("Method docs: " + REPO + "/method", r.text, "normal: method docs line")
+        ctx = json.loads(r.text)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("Vault: " + self.vault, ctx, "normal: vault line (with spaces)")
+        self.assertIn("Method docs: " + REPO + "/method", ctx, "normal: method docs line")
         self.assertIn("Always-active rules", r.text, "normal: rules heading")
         self.assertNotIn("not set up", r.text, "normal: no not-set-up line")
         self.assertNotIn("Old sbm", r.text, "normal: no old-sbm line")
@@ -93,7 +94,8 @@ class SessionStartTest(SandboxTest):
 
     def test_no_plugin_root(self):
         r = run([HOOK], stdin="{}", env=clean_env(HOME=self.home, CLAUDE_PLUGIN_OPTION_VAULT=self.vault))
-        self.assertIn("Method docs: " + REPO + "/method", r.text, "no PLUGIN_ROOT: derived from script dir")
+        ctx = json.loads(r.text)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("Method docs: " + REPO + "/method", ctx, "no PLUGIN_ROOT: derived from script dir")
         self.assertIn("Always-active rules", r.text, "no PLUGIN_ROOT: rules emitted")
 
     def test_old_markers_cleaned(self):
