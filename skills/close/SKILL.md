@@ -46,10 +46,13 @@ write it as `"$HOME/…"`: a quoted `~` does not expand.
 5. Record cross-cutting things in the brain: non-obvious decision →
    `decisions/` (+ link in the hub); reusable learning → `patterns/` or
    `learning/`.
-6. Commit the task's work on its branch (Conventional Commits with scope,
-   English, one line, ≤ 100 characters) and push the branch. If you are on `main`/`master` of a code repo, create the feature branch first. If the branch's
-   work is complete, open the PR/MR per the rules (hub `delivery`). Report
-   commit, branch and PR link.
+6. Only if step 1 was green and the gate (if run) READY: stage only the
+   task's files by explicit path (never `git add -A` / `.`), commit on its
+   branch (Conventional Commits with scope, English, one line, ≤ 100
+   characters) and push the branch. If you are on the repo's default branch,
+   create the feature branch first. If the branch's work is complete, open
+   the PR/MR per the rules (hub `delivery`). Otherwise leave it uncommitted
+   and say why (case B). Report commit, branch and PR link.
 
 Do not move to the next task until the 6 points are done.
 
@@ -77,8 +80,8 @@ Acid test: a new session must resume without asking anything.
 The vault (`${user_config.vault}`) is a git repo:
 
 1. `git -C "${user_config.vault}" status --porcelain` — if clean, done.
-2. If there are changes: report the summary and run add +
-   commit: `chore(brain): YYYY-MM-DD close <project|study>` — a single commit
+2. If there are changes: report the changed paths; if any looks like a
+   secret, stop and ask; otherwise run add + commit: `chore(brain): YYYY-MM-DD close <project|study>` — a single commit
    with everything from the session.
 3. If a remote is configured, push. If the push fails (no
    network, no remote), report it and finish anyway: the backup never blocks

@@ -120,16 +120,17 @@ They live in the plugin's `method/rules.md` and apply to all projects:
    before any file is touched.
 2. **Act, then report.** Routine steps (installing dependencies, branches,
    commit and push on a non-default branch, opening a PR/MR, deleting files
-   git can restore) run unprompted; each is named in the reply. A
+   git can restore; staging only the task's files) run unprompted; each is named in the reply. A
    project can require a yes before PRs with `delivery: ask` in its hub.
-3. **Still ask first** for what is hard to undo: pushing to `main`/`master` of a code repo (the vault's backup is exempt),
-   force-push, merging, deleting remote branches/tags, discarding uncommitted
-   work, deleting files git can't restore, anything touching `.env`.
+3. **Still ask first** for what is hard to undo: pushing to the default branch of a code repo (the vault's backup is
+   exempt), force-push, merging, deleting remote branches/tags, discarding
+   uncommitted work, deleting files git can't restore, committing a file that
+   looks like a secret, anything touching `.env`.
 4. **Secrets block enforced by the harness.** The policy is documented
    in `CLAUDE.local.md` and the secrets block (`deny`) is **enforced** in
    `.claude/settings.local.json` (§5.1). Routine steps are not gated.
 5. **Branches with convention.** Feature/fix on their own branch
-   (`feat/<topic>`, `fix/<topic>`), never directly on `main`/`master`.
+   (`feat/<topic>`, `fix/<topic>`), never directly on the default branch.
 6. **Delegation with model routing.** Every delegable task is dispatched to a
    subagent with a task brief (`TASK-BRIEF.template.md`) — acceptance
    criteria + 0–2 registry skills — and with the cheapest model that solves

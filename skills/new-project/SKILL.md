@@ -13,8 +13,9 @@ Vault: `${user_config.vault}`.
 
 ## Pre-checks (if any fails, stop and report)
 
-1. You're at the root of a git repo. If there's no repo yet, run
-   `git init` and report it.
+1. You're at the root of a git repo. If there's no repo yet: run
+   `git init` only if this folder is not `$HOME` and not inside another work
+   tree (`git rev-parse --show-toplevel` fails); otherwise ask.
 2. Neither `CLAUDE.local.md` here nor `<vault>/projects/<name>/` already
    exists. If they do, the project is already registered: report the state
    and stop.
