@@ -10,6 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-latest, ubuntu-latest, windows-latest]
+        # 3.9 is the floor the plugin promises; 3.x is the newest. The suites run on both.
+        python-version: ["3.9", "3.x"]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -17,9 +19,16 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: ${{ matrix.python-version }}
       # git, bash and jq ship on the runners (Git for Windows provides bash on
-      # windows-latest); no install step needed.
+      # windows-latest); jq is only used by the frozen sbm fixture. The override
+      # makes the suites run on exactly the Python of this matrix leg.
       - name: Test suites
+        env:
+          SECOND_BRAIN_PYTHON: ${{ steps.py.outputs.python-path }}
         run: bash tests/run-all.sh
       # Catches whitespace-dirty files introduced by a PR.
       - name: Whitespace
@@ -32,6 +41,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
       - name: Install Claude Code
         run: |
           curl -fsSL https://claude.ai/install.sh | bash
@@ -39,4 +51,4 @@ jobs:
       - name: claude plugin validate --strict
         run: |
           claude --version
-          bash tests/check-content.sh
+          python -I -m unittest discover -s tests/py -t . -p test_content.py
