@@ -58,12 +58,37 @@ for f in skills/*/SKILL.md; do
 done
 
 # 6. agents
-for a in implementer tester; do
+for a in implementer tester reviewer-code reviewer-security reviewer-ui reviewer-ux; do
   f="agents/$a.md"
   if [ -f "$f" ] && grep -q "^name: $a$" "$f"; then pass "agent $a"; else fail "agent $a missing or misnamed"; fi
 done
-hits="$(grep -rn 'subagent_type' skills agents method 2>/dev/null | grep -E 'implementer|tester' | grep -v 'second-brain:')"
+hits="$(grep -rn 'subagent_type' skills agents method 2>/dev/null | grep -E 'implementer|tester|reviewer-' | grep -v 'second-brain:')"
 if [ -z "$hits" ]; then pass "subagent_type names prefixed"; else fail "unprefixed subagent_type: $hits"; fi
+
+# 6b. gate reviewers: read-only tools, fixed model, shared report format
+for spec in reviewer-code:sonnet reviewer-security:opus reviewer-ui:sonnet reviewer-ux:sonnet; do
+  a="${spec%%:*}"; m="${spec#*:}"; f="agents/$a.md"
+  fm="$(awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f' "$f" 2>/dev/null)"
+  for k in description tools model; do
+    if printf '%s\n' "$fm" | grep -q "^$k: "; then pass "$a: $k"; else fail "$a: $k missing"; fi
+  done
+  if printf '%s\n' "$fm" | grep -q "^model: $m$"; then pass "$a: model $m"; else fail "$a: model not $m"; fi
+  if printf '%s\n' "$fm" | grep '^tools:' | grep -qE '(^|[ ,:])(Edit|Write|NotebookEdit)([ ,]|$)'; then
+    fail "$a: has write tools"; else pass "$a: read-only tools"; fi
+  for s in 'VERDICT: PASS' 'COVERAGE:' '# REVIEW BRIEF'; do
+    if grep -qF "$s" "$f" 2>/dev/null; then pass "$a: has '$s'"; else fail "$a: missing '$s'"; fi
+  done
+done
+for spec in reviewer-code:/code-review reviewer-security:/security-review; do
+  a="${spec%%:*}"; c="${spec#*:}"; f="agents/$a.md"
+  for t in Skill Agent; do
+    if grep '^tools:' "$f" 2>/dev/null | grep -qE "(^|[ ,:])$t([ ,]|$)"; then pass "$a: tool $t"; else fail "$a: tool $t missing"; fi
+  done
+  if grep -qF "$c" "$f" 2>/dev/null; then pass "$a: runs $c"; else fail "$a: does not run $c"; fi
+  if grep -qiE 'fails?.*(own checks|COVERAGE)|COVERAGE.*fail' "$f" 2>/dev/null; then pass "$a: built-in failure rule"; else fail "$a: no built-in failure rule"; fi
+done
+if grep -qE 'max|ultra' agents/reviewer-code.md 2>/dev/null && grep -qF -- '--fix' agents/reviewer-code.md; then
+  pass "reviewer-code: forbids max/ultra/--fix"; else fail "reviewer-code: max/ultra/--fix rule missing"; fi
 
 # 7. method docs and skeleton
 for m in BRAIN CLAUDE-LOCAL.template CONTEXT.template GRAPHIFY METRICS MODEL-ROUTING MULTI-AGENT PROJECT-BRIEF.template README REVIEW-CHECKLIST.template SKILLS-REGISTRY TASK-BRIEF.template; do
