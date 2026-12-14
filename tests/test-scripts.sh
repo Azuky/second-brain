@@ -125,24 +125,45 @@ check "brain-health missing vault: exit 2" "2" "$RC"
 OUT="$(/bin/bash "$METRICS" 2>&1)"; RC=$?
 check "brain-metrics no arg: exit 2" "2" "$RC"
 has "brain-metrics no arg: usage" "Usage: brain-metrics.sh <vault-path>" "$OUT"
-OUT="$(env -i PATH="$NOJQ" HOME="$HOME_D" /bin/bash "$METRICS" "$H" 2>&1)"; RC=$?
-check "brain-metrics no jq: exit 0" "0" "$RC"
-check "brain-metrics no jq: notice" "jq not installed — metrics are optional; install jq to enable them." "$OUT"
-OUT="$(env -i PATH="$NOJQ" HOME="$HOME_D" /bin/bash "$COLLECT" "$SANDBOX/x.jsonl" 2>"$SANDBOX/cm.err")"; RC=$?
-check "collect-metrics no jq: exit 0" "0" "$RC"
-check "collect-metrics no jq: stdout empty" "" "$OUT"
-check "collect-metrics no jq: notice on stderr" "jq not installed — metrics are optional; install jq to enable them." "$(cat "$SANDBOX/cm.err")"
-if command -v jq >/dev/null 2>&1; then
+# no Python: each stub copied next to a finder that finds nothing prints the install line on stderr
+NOPY="$SANDBOX/nopy"; mkdir -p "$NOPY/method/scripts" "$NOPY/hooks"
+printf 'SB_PY=""\nreturn 1\n' > "$NOPY/hooks/find-python"
+PYLINE="second-brain needs Python 3.9+ (macOS: xcode-select --install or brew install python; Windows: winget install Python.Python.3.13)"
+for pair in "brain-metrics.sh:0" "collect-metrics.sh:0" "brain-health.sh:1"; do
+  n="${pair%%:*}"; want="${pair##*:}"
+  cp "$REPO_ROOT/method/scripts/$n" "$NOPY/method/scripts/$n"
+  OUT="$(env -i PATH=/nonexistent HOME="$HOME_D" /bin/bash "$NOPY/method/scripts/$n" "$H" 2>&1 >/dev/null)"; RC=$?
+  check "$n no Python: exit $want" "$want" "$RC"
+  check "$n no Python: install line on stderr" "$PYLINE" "$OUT"
+  OUT="$(env -i PATH=/nonexistent HOME="$HOME_D" /bin/bash "$NOPY/method/scripts/$n" "$H" 2>/dev/null)"
+  check "$n no Python: stdout empty" "" "$OUT"
+done
+# vault path full of glob characters and non-ASCII
+G="$SANDBOX/My [Brain] *ñ"
+mkdir -p "$G/projects/p/metrics" "$G/method"
+printf -- '---\ntype: project\ndate: 2026-01-01\n---\nok\n' > "$G/home.md"
+printf -- '---\ntype: note\ndate: 2026-01-01\n---\nbad\n' > "$G/method/rules.md"
+printf '{"date":"2026-12-01","type":"fix","duration":{"total_min":7},"tokens":{"in":10,"out":5}}\n' > "$G/projects/p/metrics/metrics.jsonl"
+OUT="$(/bin/bash "$HEALTH" "$G" 2>&1)"; RC=$?
+check "brain-health glob vault: exit 0" "0" "$RC"
+has "brain-health glob vault: healthy, method/ excluded" "Healthy vault (1 notes)" "$OUT"
+OUT="$(/bin/bash "$METRICS" "$G" 2>&1)"; RC=$?
+check "brain-metrics glob vault: exit 0" "0" "$RC"
+has "brain-metrics glob vault: finds the project" "Projects: 1   Tasks: 1" "$OUT"
+has "brain-metrics glob vault: report" "- fix: 1 task(s), avg total 7min, avg tokens 15" "$OUT"
+has "brain-metrics glob vault: complete" "Report complete — no malformed lines" "$OUT"
+
+if :; then
   OUT="$(/bin/bash "$METRICS" "$H" 2>&1)"; RC=$?
-  check "brain-metrics with jq, no data: exit 0" "0" "$RC"
-  has "brain-metrics with jq: no metrics yet" "close a task with /second-brain:close" "$OUT"
+  check "brain-metrics, no data: exit 0" "0" "$RC"
+  has "brain-metrics: no metrics yet" "close a task with /second-brain:close" "$OUT"
   OUT="$(/bin/bash "$COLLECT" "$SANDBOX/missing.jsonl" 2>&1)"; RC=$?
   check "collect-metrics missing transcript: exit 2" "2" "$RC"
   has "collect-metrics missing transcript: message" "ERROR: transcript not found" "$OUT"
   OUT="$(/bin/bash "$COLLECT" 2>&1)"; RC=$?
   check "collect-metrics no arg: exit 2" "2" "$RC"
   has "collect-metrics no arg: usage" "Usage: collect-metrics.sh" "$OUT"
-  pm() { /bin/bash "$COLLECT" "$SCRIPT_DIR/fixtures/transcripts/$1" | jq -c .duration; }
+  pm() { /bin/bash "$COLLECT" "$SCRIPT_DIR/fixtures/transcripts/$1" | grep -o '"duration":{[^}]*}' | sed 's/^"duration"://'; }
   check "collect-metrics plan file: plan_min" '{"total_min":30,"plan_min":12,"exec_min":18}' "$(pm metrics-plan-file.jsonl)"
   check "collect-metrics windows plan path" '{"total_min":30,"plan_min":12,"exec_min":18}' "$(pm metrics-plan-windows.jsonl)"
   check "collect-metrics legacy ExitPlanMode" '{"total_min":30,"plan_min":7,"exec_min":23}' "$(pm metrics-plan-legacy.jsonl)"
