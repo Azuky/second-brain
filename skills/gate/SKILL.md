@@ -42,7 +42,7 @@ run it when the user asked for "gate with screens". Then:
 3. Pass `Screens: on <URL>` to the UI and UX reviewers; they open their own
    tabs. Otherwise `Screens: off`.
 
-## 4. Launch the reviewers (in parallel)
+## 4. Launch the reviewers
 
 | Reviewer | Runs when |
 |---|---|
@@ -51,6 +51,14 @@ run it when the user asked for "gate with screens". Then:
 | `second-brain:reviewer-ui` | Visible |
 | `second-brain:reviewer-ux` | Visible |
 
+They run in parallel, except in screens mode: then the UI and UX reviewers
+run **one after the other** (UI, then UX), because resizing to phone width
+resizes the window their tabs share.
+
+The gate runs from `Repo:`: the built-in commands review the working
+directory's diff. `git diff` doesn't show new untracked files, so the brief
+lists them under `Untracked:`.
+
 Each gets a brief that starts with `# REVIEW BRIEF` (never `# TASK BRIEF`):
 
 ```
@@ -58,6 +66,7 @@ Each gets a brief that starts with `# REVIEW BRIEF` (never `# TASK BRIEF`):
 Repo: <absolute path>
 Base: <base ref>
 Diff: <command that shows the change, e.g. git diff <base>>
+Untracked: <output of git ls-files --others --exclude-standard, or "none">
 Task: <one or two lines: what the change is for>
 Effort: <low|medium|high>          (code only: scale with the diff; never max/ultra)
 Screens: off | on <URL>            (ui/ux only)

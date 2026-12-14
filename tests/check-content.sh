@@ -98,6 +98,16 @@ for s in second-brain:reviewer-code second-brain:reviewer-security second-brain:
          '# REVIEW BRIEF' 'Visible' 'did not complete' 'CLAUDE.local.md' 'gate with screens' 'GATE: READY' 'review-checklist.md'; do
   if grep -qF "$s" "$g"; then pass "gate: has '$s'"; else fail "gate: missing '$s'"; fi
 done
+# final-review fixes: untracked files reach reviewers; screens passes don't share a window; /code-review on the cwd diff
+if grep -qF 'git ls-files --others --exclude-standard' "$g" && grep -qF 'Untracked:' "$g"; then pass "gate: untracked files in brief"; else fail "gate: untracked files not in brief"; fi
+for a in reviewer-code reviewer-security reviewer-ui reviewer-ux; do
+  if grep -qF 'Untracked:' "agents/$a.md"; then pass "$a: reads untracked files"; else fail "$a: ignores untracked files"; fi
+done
+if grep -qiF 'one after the other' "$g"; then pass "gate: screens passes sequential"; else fail "gate: screens passes run in parallel"; fi
+for a in reviewer-ui reviewer-ux; do
+  if grep -qF 'pageId' "agents/$a.md"; then pass "$a: targets its own pageId"; else fail "$a: no pageId targeting"; fi
+done
+if grep -qF '<Effort> <Repo>' agents/reviewer-code.md; then fail "reviewer-code: passes repo path to /code-review"; else pass "reviewer-code: /code-review on cwd diff"; fi
 if grep -qE 'Sensitive.*additionally' "$g"; then fail "gate: parent still runs /security-review"; else pass "gate: security via reviewer"; fi
 if grep -qE 'max|ultra' agents/reviewer-code.md 2>/dev/null && grep -qF -- '--fix' agents/reviewer-code.md; then
   pass "reviewer-code: forbids max/ultra/--fix"; else fail "reviewer-code: max/ultra/--fix rule missing"; fi
