@@ -113,7 +113,7 @@ grep -qF 'specs/' skills/new-project/SKILL.md && pass "new-project creates specs
 grep -qF 'specs/' method/BRAIN.md && pass "BRAIN.md lists specs/" || fail "BRAIN.md missing specs/"
 
 # 12. autonomy by default: no approval gates on routine steps
-hits="$(grep -rniE 'leav(e|es|ing) (the|a) commit message|without (my |your )?(explicit )?(approval|confirmation)|requires? (my )?(explicit )?approval|with my OK|git only with your OK' method skills agents README.md 2>/dev/null)"
+hits="$(grep -rniE 'leav(e|es|ing) (the|a) commit message|without (my |your )?(explicit )?(approval|confirmation)|requires? (my )?(explicit )?approval|always with approval|with my OK|git only with your OK' method skills agents hooks README.md 2>/dev/null)"
 if [ -z "$hits" ]; then pass "no approval gates on routine steps"; else fail "approval gate wording: $hits"; fi
 for s in 'Act, then report' 'Still ask first' 'delivery: ask'; do
   if grep -qF "$s" method/rules.md; then pass "rules: $s"; else fail "rules missing: $s"; fi
@@ -122,6 +122,14 @@ if grep -qF 'delivery: ask' method/BRAIN.md; then pass "hub template: delivery";
 for f in skills/new-project/SKILL.md method/README.md; do
   if grep -qE '`ask`:|"ask": \[' "$f"; then fail "$f still writes an ask list"; else pass "$f: no ask list"; fi
   if grep -qF 'Read(//**/*.pem)' "$f" && ! grep -qF 'Read(**/' "$f"; then pass "$f: new deny set"; else fail "$f: deny list not the new // set"; fi
+done
+if grep -qF 'Edit(//**/secrets.*/**)' skills/new-project/SKILL.md method/README.md; then pass "deny list complete (secrets Edit)"; else fail "deny list lacks Edit secrets entry"; fi
+for f in skills/new-project/SKILL.md method/README.md; do
+  n="$(grep -cE '(Read|Edit)\(//\*\*/' "$f")"
+  if [ "$n" = 24 ]; then pass "$f: 24 deny lines"; else fail "$f: $n deny lines (want 24)"; fi
+done
+for s in 'force-push' 'merging a PR/MR'; do
+  if grep -qF "$s" method/rules.md; then pass "rules: $s"; else fail "rules missing: $s"; fi
 done
 
 echo "---"; echo "passed=$PASS_COUNT failed=$FAIL_COUNT"

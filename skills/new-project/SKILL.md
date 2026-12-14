@@ -45,17 +45,31 @@ Vault: `${user_config.vault}`.
    - `allow`: the repo's real build/test/lint commands + reads (`grep`,
      `find`, `ls`, `cat`) + `Read` of the vault.
    - `deny`:
-     `Read(//**/.env)`, `Read(//**/.env.local)`, `Read(//**/.env.*.local)`,
-     `Read(//**/.env.development)`, `Read(//**/.env.production)`,
-     `Read(//**/.env.test)`, `Read(//**/.env.staging)`,
-     `Read(//**/.env.workspace)`,
-     `Edit(//**/.env)`, `Edit(//**/.env.local)`, `Edit(//**/.env.*.local)`,
-     `Edit(//**/.env.development)`, `Edit(//**/.env.production)`,
-     `Edit(//**/.env.test)`, `Edit(//**/.env.staging)`,
-     `Edit(//**/.env.workspace)`,
-     `Read(//**/*.pem)`, `Read(//**/*.key)`, `Read(//**/secrets/**)`,
-     `Read(//**/credentials/**)`, `Read(//**/.aws/**)`, `Read(//**/.ssh/**)`,
-     `Read(//**/secrets.*/**)`, `Edit(//**/secrets.*/**)`.
+     - `Read(//**/.env)`
+     - `Read(//**/.env.local)`
+     - `Read(//**/.env.*.local)`
+     - `Read(//**/.env.development)`
+     - `Read(//**/.env.production)`
+     - `Read(//**/.env.test)`
+     - `Read(//**/.env.staging)`
+     - `Read(//**/.env.workspace)`
+     - `Edit(//**/.env)`
+     - `Edit(//**/.env.local)`
+     - `Edit(//**/.env.*.local)`
+     - `Edit(//**/.env.development)`
+     - `Edit(//**/.env.production)`
+     - `Edit(//**/.env.test)`
+     - `Edit(//**/.env.staging)`
+     - `Edit(//**/.env.workspace)`
+     - `Read(//**/*.pem)`
+     - `Read(//**/*.key)`
+     - `Read(//**/secrets/**)`
+     - `Read(//**/credentials/**)`
+     - `Read(//**/.aws/**)`
+     - `Read(//**/.ssh/**)`
+     - `Read(//**/secrets.*/**)`
+     - `Edit(//**/secrets.*/**)`
+
      Named `.env` files only, so `.env.example` / `.env.*.example` stay
      readable and editable.
 

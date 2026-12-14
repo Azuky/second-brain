@@ -59,7 +59,7 @@ if [ "$EVENT" = "stop" ]; then
     { mkdir -p "$CLAUDE_PLUGIN_DATA/sessions" && : > "$REMINDED"; } >/dev/null 2>&1
   fi
   # shellcheck disable=SC2059
-  R="$(printf "Method close rule: the vault's CONTEXT.md (%s) was not updated in this session. If there was project work, run the /second-brain:close routine now: verification, CONTEXT.md, brain, commit message. If the session was read-only and there is nothing to close, say so explicitly and stop." "$REL")"
+  R="$(printf "Method close rule: the vault's CONTEXT.md (%s) was not updated in this session. If there was project work, run the /second-brain:close routine now: verification, CONTEXT.md, brain, commit and push. If the session was read-only and there is nothing to close, say so explicitly and stop." "$REL")"
   emit_json "{\"decision\":\"block\",\"reason\":\"$(json_escape "$R")\"}
 "
 else

@@ -122,7 +122,7 @@ They live in the plugin's `method/rules.md` and apply to all projects:
    commit and push on a non-default branch, opening a PR/MR, deleting files
    git can restore) run unprompted; each is named in the reply. A
    project can require a yes before PRs with `delivery: ask` in its hub.
-3. **Still ask first** for what is hard to undo: pushing to `main`/`master`,
+3. **Still ask first** for what is hard to undo: pushing to `main`/`master` of a code repo (the vault's backup is exempt),
    force-push, merging, deleting remote branches/tags, discarding uncommitted
    work, deleting files git can't restore, anything touching `.env`.
 4. **Secrets block enforced by the harness.** The policy is documented
