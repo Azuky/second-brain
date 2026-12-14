@@ -3,7 +3,13 @@
 # or returns 1 with SB_PY empty. Prints nothing. Bash 3.2 safe; builtins only, so it
 # works with an empty PATH (anthropics/claude-code#43127). Sets no shell options.
 
-SB_ROOT="$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)"
+_s="${BASH_SOURCE[0]}"
+_d="${_s%/*}"; _e="${_s%\\*}"
+[ "$_d" = "$_s" ] && _d="$_e"
+[ "$_e" != "$_s" ] && [ "${#_e}" -gt "${#_d}" ] && _d="$_e"
+[ "$_d" = "$_s" ] && _d=.
+SB_ROOT="$(cd "$_d/.." && pwd)"
+unset _s _d _e
 SB_PY=""
 
 # _sb_py_ok <path> -> 0 if it is an interpreter reporting >= 3.9 (never the Store alias).

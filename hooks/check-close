@@ -2,7 +2,11 @@
 # hooks/check-close — Stop / PreCompact hook: CONTEXT.md updated this session?
 # Stub: finds Python and runs lib/second_brain/check_close.py. No logic here (bash 3.2 safe).
 _s="${BASH_SOURCE[0]:-$0}"
-case "$_s" in */*) _d="${_s%/*}" ;; *) _d=. ;; esac
+# directory of this file; native Windows paths use backslashes, so split on the last / or \
+_d="${_s%/*}"; _e="${_s%\\*}"
+[ "$_d" = "$_s" ] && _d="$_e"
+[ "$_e" != "$_s" ] && [ "${#_e}" -gt "${#_d}" ] && _d="$_e"
+[ "$_d" = "$_s" ] && _d=.
 if ! . "$_d/find-python" 2>/dev/null; then
   :
   exit 0

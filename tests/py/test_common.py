@@ -85,10 +85,14 @@ class NormalizePath(unittest.TestCase):
 
 
 class AbsolutePath(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "MSYS /a/... is a drive path on Windows")
     def test_lexical(self):
         self.assertEqual(common.absolute_path("/a/b/../c/./d/"), "/a/c/d")
         self.assertEqual(common.absolute_path("/../.."), "/")
         self.assertEqual(common.absolute_path("//a"), "/a")
+
+    def test_lexical_cwd(self):
+        self.assertEqual(common.absolute_path("x/../y/./z/"), os.path.join(os.getcwd(), "y", "z"))
         self.assertEqual(common.absolute_path("x/y"), os.path.join(os.getcwd(), "x", "y"))
 
 
@@ -103,6 +107,10 @@ class HookCwd(unittest.TestCase):
 
 
 class ProjectContextPath(unittest.TestCase):
+    def assertSamePath(self, got, want):
+        self.assertIsNotNone(got)
+        self.assertEqual(os.path.normcase(os.path.normpath(got)), os.path.normcase(os.path.normpath(want)))
+
     def setUp(self):
         self.box = tempfile.mkdtemp()
         self.home = os.path.join(self.box, "home")
@@ -127,7 +135,7 @@ class ProjectContextPath(unittest.TestCase):
     def test_found_and_missing(self):
         path = self.ctx("v")
         self.local("Live state: `~/v/projects/p/CONTEXT.md`\n")
-        self.assertEqual(common.project_context_path(self.repo), path)
+        self.assertSamePath(common.project_context_path(self.repo), path)
         os.remove(path)
         self.assertIsNone(common.project_context_path(self.repo))
 
@@ -137,26 +145,26 @@ class ProjectContextPath(unittest.TestCase):
     def test_backticked_spaced(self):
         path = self.ctx("my vault")
         self.local("Live state: `%s/my vault/projects/p/CONTEXT.md`\n" % self.home)
-        self.assertEqual(common.project_context_path(self.repo), path)
+        self.assertSamePath(common.project_context_path(self.repo), path)
         self.local("Live state: `~/my vault/projects/p/CONTEXT.md`\n")
-        self.assertEqual(common.project_context_path(self.repo), path)
+        self.assertSamePath(common.project_context_path(self.repo), path)
 
     def test_unquoted_plain(self):
         path = self.ctx("v")
         self.local("Live state: see ~/v/projects/p/CONTEXT.md (x)\n")
-        self.assertEqual(common.project_context_path(self.repo), path)
+        self.assertSamePath(common.project_context_path(self.repo), path)
 
     def test_falls_back_past_missing_quoted(self):
         path = self.ctx("v")
         self.local("Old: `~/gone dir/projects/p/CONTEXT.md` and ~/v/projects/p/CONTEXT.md\n")
-        self.assertEqual(common.project_context_path(self.repo), path)
+        self.assertSamePath(common.project_context_path(self.repo), path)
 
     def test_crlf(self):
         path = self.ctx("v")
         self.local("a\r\nLive state: `~/v/projects/p/CONTEXT.md`\r\nb\r\n", newline="")
-        self.assertEqual(common.project_context_path(self.repo), path)
+        self.assertSamePath(common.project_context_path(self.repo), path)
         self.local("Live state: ~/v/projects/p/CONTEXT.md\r\n", newline="")
-        self.assertEqual(common.project_context_path(self.repo), path)
+        self.assertSamePath(common.project_context_path(self.repo), path)
 
 
 class SessionId(unittest.TestCase):

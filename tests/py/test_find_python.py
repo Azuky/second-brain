@@ -10,6 +10,11 @@ FIND = os.path.join(REPO, "hooks", "find-python")
 ABS = ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
 
 
+def root_to_native(p):
+    m = re.match(r"^/([A-Za-z])(/.*)?$", p)
+    return (m.group(1).upper() + ":" + (m.group(2) or "/")) if m else p
+
+
 def fake(path, rc):
     write(path, "#!/bin/sh\nexit %s\n" % rc)
     os.chmod(path, 0o755)
@@ -33,11 +38,16 @@ class TestFindPython(SandboxTest):
         e.pop("SECOND_BRAIN_PYTHON", None)  # a caller-exported override must not leak in
         e.update(env)
         r = run(["-c", '. "$0"; rc=$?; printf "%s|%s|%s" "$rc" "$SB_PY" "$SB_ROOT"', FIND], env=e)
-        return r.both
+        out = r.both
+        if os.name == "nt":  # Git Bash prints SB_ROOT as /d/a/..., the tests know REPO as D:\a\...
+            head, _, root = out.rpartition("|")
+            if _:
+                out = head + "|" + os.path.normpath(root_to_native(root))
+        return out
 
     def test_override_wins(self):
         py = os.path.join(self.bin, "py312")
-        self.assertEqual(self.run_find(PATH="/nonexistent", SECOND_BRAIN_PYTHON=py), "0|%s|%s" % (py, REPO))
+        self.assertEqual(self.run_find(PATH="/nonexistent", SECOND_BRAIN_PYTHON=py), "0|%s|%s" % (py, os.path.normpath(REPO)))
 
     def test_bad_overrides_skipped(self):
         for name in ("py38", "broken"):
@@ -55,7 +65,7 @@ class TestFindPython(SandboxTest):
     def test_good_python_on_path(self):
         p2 = os.path.join(self.box, "p2")
         fake(os.path.join(p2, "python3"), 0)
-        self.assertEqual(self.run_find(PATH=p2), "0|%s|%s" % (os.path.join(p2, "python3"), REPO))
+        self.assertEqual(self.run_find(PATH=p2), "0|%s|%s" % (os.path.join(p2, "python3"), os.path.normpath(REPO)))
 
     def test_windowsapps_alias_skipped(self):
         out = self.run_find(PATH=self.wa, LOCALAPPDATA=os.path.join(self.box, "none"))

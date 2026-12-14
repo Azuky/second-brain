@@ -53,6 +53,7 @@ class ScriptsTest(SandboxTest):
     def sh(self, script, *args):
         return run([script] + list(args))
 
+    @unittest.skipIf(os.name == "nt", "no exec bit on Windows")
     def test_hook_is_executable(self):
         self.assertTrue(os.stat(HOOK).st_mode & stat.S_IXUSR)
 
