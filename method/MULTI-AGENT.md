@@ -41,7 +41,7 @@ intermediate output) and **security** (the state and git have a single owner).
   brings the literal green output, re-running the cheapest command (lint or
   the specific test) is enough; full re-verification is reserved for
   integrations or dubious reports.
-- Integrates: updates CONTEXT.md, leaves the commit message, moves on to the
+- Integrates: updates CONTEXT.md, commits, moves on to the
   next task.
 
 ## The Subagents
@@ -128,7 +128,7 @@ parent takes the next task from the approved plan
                criteria evidence)
                  ├─ green → /second-brain:gate (code destined for commit/MR)
                  │      ├─ READY → /second-brain:close: CONTEXT.md + metrics +
-                 │      │           commit message → next
+                 │      │           commit + push → next
                  │      └─ NOT-READY → fix briefs (gate findings) →
                  │                     re-dispatch (counts as a cycle)
                  └─ fail/doubts → fix the brief or ESCALATE the model

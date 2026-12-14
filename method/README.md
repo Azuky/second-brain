@@ -17,7 +17,7 @@ version here and in the pieces. To detect outdated copies:
 **acceptance criteria** and 0–2 skills from a curated registry
 (`SKILLS-REGISTRY.md`); a SubagentStop hook (`check-brief.sh`) blocks
 subagent reports without verification evidence; **`/second-brain:gate`** runs risk-based
-review lenses before any commit message (READY/NOT-READY, max 2 fix
+review lenses before any commit (READY/NOT-READY, max 2 fix
 cycles); real MR comments feed a per-project `review-checklist.md` via
 `/second-brain:learn review`; and every closed task leaves a metrics line — durations,
 tokens by model, estimate vs. actual (`METRICS.md`).
@@ -118,16 +118,19 @@ They live in the plugin's `method/rules.md` and apply to all projects:
    receiving approval. Tasks that modify code are planned with the
    **superpowers skills** (§5.2), never native plan mode; the human approves
    before any file is touched.
-2. **Git always with approval.** Never `git add` / `commit` / `push` /
-   `checkout` without explicit confirmation.
-3. **Destructive operations always with approval.** Never `rm` / `mv` on
-   files not created in the same session.
-4. **Explicit permissions enforced by the harness.** The policy is documented
-   in `CLAUDE.local.md` and **enforced** in `.claude/settings.local.json`
-   (§5.1). Prose explains; the settings enforce.
+2. **Act, then report.** Routine steps (installing dependencies, branches,
+   commit and push on a non-default branch, opening a PR/MR, deleting files
+   git can restore; staging only the task's files) run unprompted; each is named in the reply. A
+   project can require a yes before PRs with `delivery: ask` in its hub.
+3. **Still ask first** for what is hard to undo: pushing to the default branch of a code repo (the vault's backup is
+   exempt), force-push, merging, deleting remote branches/tags, discarding
+   uncommitted work, deleting files git can't restore, committing a file that
+   looks like a secret, anything touching `.env`.
+4. **Secrets block enforced by the harness.** The policy is documented
+   in `CLAUDE.local.md` and the secrets block (`deny`) is **enforced** in
+   `.claude/settings.local.json` (§5.1). Routine steps are not gated.
 5. **Branches with convention.** Feature/fix on their own branch
-   (`feat/<topic>`, `fix/<topic>`), never directly on `main`/`master`.
-   Creating the branch also requires approval (it's a git command).
+   (`feat/<topic>`, `fix/<topic>`), never directly on the default branch.
 6. **Delegation with model routing.** Every delegable task is dispatched to a
    subagent with a task brief (`TASK-BRIEF.template.md`) — acceptance
    criteria + 0–2 registry skills — and with the cheapest model that solves
@@ -135,10 +138,10 @@ They live in the plugin's `method/rules.md` and apply to all projects:
    considering the task done (`MULTI-AGENT.md`).
 7. **Gate before commit (v4).** Code destined for a commit/MR passes `/second-brain:gate`
    on the integrated diff: risk-scaled review lenses + the project's
-   `review-checklist.md`; only READY enables the commit message. Real MR
+   `review-checklist.md`; only READY enables the commit. Real MR
    comments feed the checklist via `/second-brain:learn review`.
 
-### 5.1 Permissions: policy (CLAUDE.local.md) + enforcement (settings.local.json)
+### 5.1 Permissions: the secrets block (settings.local.json)
 
 Rules written in prose depend on the model respecting them. Claude Code has a
 real permission mechanism that makes them mandatory: `.claude/settings.local.json`
@@ -160,20 +163,42 @@ Base example to adapt in each repo:
       "Bash(cat:*)",
       "Bash(ls:*)"
     ],
-    "ask": [
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
-      "Bash(git push:*)",
-      "Bash(git checkout:*)",
-      "Bash(rm:*)",
-      "Bash(mv:*)"
+    "deny": [
+      "Read(//**/.env)",
+      "Read(//**/.env.local)",
+      "Read(//**/.env.*.local)",
+      "Read(//**/.env.development)",
+      "Read(//**/.env.production)",
+      "Read(//**/.env.test)",
+      "Read(//**/.env.staging)",
+      "Read(//**/.env.workspace)",
+      "Edit(//**/.env)",
+      "Edit(//**/.env.local)",
+      "Edit(//**/.env.*.local)",
+      "Edit(//**/.env.development)",
+      "Edit(//**/.env.production)",
+      "Edit(//**/.env.test)",
+      "Edit(//**/.env.staging)",
+      "Edit(//**/.env.workspace)",
+      "Read(//**/*.pem)",
+      "Read(//**/*.key)",
+      "Read(//**/secrets/**)",
+      "Read(//**/credentials/**)",
+      "Read(//**/.aws/**)",
+      "Read(//**/.ssh/**)",
+      "Read(//**/secrets.*/**)",
+      "Edit(//**/secrets.*/**)"
     ]
   }
 }
 ```
 
 - `allow`: runs without asking (builds, tests, lint, reads).
-- `ask`: asks for confirmation **always**, even if the model "forgets" the rule.
+- `deny`: blocked **always**, even if the model "forgets" the rule. Named
+  `.env` files only, so `.env.example` / `.env.*.example` stay readable and
+  editable.
+
+Routine git and file steps are not gated; the method's rules say what still needs a yes.
 
 The `CLAUDE.local.md` documents the repo's safe commands; the
 settings.local.json enforces them. Keep both in sync.
@@ -248,8 +273,8 @@ On completing **each** todo-list task, before moving to the next:
 5. **Record in the brain** what has cross-cutting value: non-obvious decision
    → `decisions/` (+ link in the hub); reusable learning → `patterns/` (see
    `BRAIN.md`).
-6. Leave the commit message **ready to copy** (Conventional Commits, English,
-   one line, ≤ 100 chars).
+6. Commit and push the branch (Conventional Commits, English, one line,
+   ≤ 100 chars); open the PR/MR per the hub's `delivery`.
 
 You don't move to the next task until the 6 points are done.
 
@@ -321,8 +346,8 @@ Open a session in the repo
                                     criteria evidence) →
                                     /second-brain:gate READY (code for commit/MR) →
                                     /second-brain:close: updates CONTEXT.md + metrics +
-                                    brain → leaves commit message
-                                       └─ (git only with your OK)
+                                    brain → commits + pushes the branch
+                                       └─ PR/MR (ask first if hub `delivery: ask`)
 ```
 
 What's learned that transcends the project is captured at any time with

@@ -1,10 +1,9 @@
 ---
 name: gate
-description: Use before leaving a commit message for code destined for a commit/MR — risk-based review lenses, fix cycle, READY/NOT-READY verdict
+description: Use before committing code destined for a commit/MR — risk-based review lenses, fix cycle, READY/NOT-READY verdict
 ---
 
-Run the method's quality gate on the current working diff, BEFORE leaving a
-commit message. Skip entirely (and say so) if the diff has no runtime
+Run the method's quality gate on the current working diff, BEFORE committing. Skip entirely (and say so) if the diff has no runtime
 surface (docs, comments, method notes).
 
 ## 1. Classify the diff
@@ -51,7 +50,7 @@ GATE: READY            — lenses run, no confirmed findings open
 GATE: NOT-READY — <n> confirmed finding(s) open: <one line each>
 ```
 
-Only **READY** enables leaving the commit message. NOT-READY at the cycle
+Only **READY** enables the commit. NOT-READY at the cycle
 cap → present the open findings to the human and stop; never "READY with
 caveats".
 

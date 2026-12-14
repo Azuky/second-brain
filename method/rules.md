@@ -16,10 +16,26 @@
   `<vault>/projects/<project>/specs/<YYYY-MM-DD>-<task>-design.md` and the
   plan in `<vault>/projects/<project>/plans/<YYYY-MM-DD>-<task>.md`, never in
   superpowers' default `docs/superpowers/`.
-- Never `git add` / `commit` / `push` / `checkout` without explicit approval.
-- Never `rm` / `rmdir` / `mv` on files not created in the same session.
+- **Act, then report** (no approval needed; name each action in the reply):
+  installing dependencies; creating and switching branches; `git add` (only
+  the task's files by explicit path, never `-A` / `.`) + commit on a branch
+  other than the repo's default branch (`main`/`master`/`develop`…;
+  `git symbolic-ref refs/remotes/origin/HEAD`); pushing that branch; opening
+  a PR/MR; deleting or moving files git can restore (tracked, no uncommitted
+  edits; a directory only if `git status --ignored --porcelain <dir>` shows
+  nothing).
+- **Still ask first:** pushing to the default branch of a code repo;
+  force-push; merging a PR/MR; deleting remote branches or tags; discarding
+  uncommitted work (`reset --hard`, `checkout -- <file>`, `clean`,
+  `stash drop`); deleting files git can't restore (untracked, ignored, or
+  with uncommitted edits); committing a file that looks like a secret
+  (`.env`-like, `*.pem`, `*.key`, credentials); anything touching `.env`.
+- **PRs per project:** right before opening a PR/MR, read the project's
+  `hub.md` frontmatter. `delivery: ask` → show title, description and diff
+  and wait for a yes. Absent → open it and report.
 - Feature/fix on its own branch (`feat/<topic>`, `fix/<topic>`), never
-  directly on `main`/`master`. Creating the branch also requires approval.
+  directly on the default branch. The vault is a notes repo: its backup
+  commits and pushes to its own default branch.
 - Design decisions: always with the human present. No one decides downward.
 - Secrets: never read or record values of tokens/credentials — only the
   names of variables and where to obtain their values.
@@ -35,7 +51,7 @@
   `CLAUDE.local.md`. Briefs carry acceptance criteria + 0–2 skills from
   `SKILLS-REGISTRY.md` in the method docs.
 - Code destined for a commit/MR → `/second-brain:gate` on the integrated diff;
-  only a READY verdict enables leaving the commit message (detail in the
+  only a READY verdict enables the commit (detail in the
   gate skill).
 - Model by use (Explore→by thoroughness · Implementer→Sonnet ·
   Reasoner→Opus): every delegable task goes to the **cheapest model that
