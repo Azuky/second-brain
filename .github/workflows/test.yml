@@ -12,6 +12,13 @@ jobs:
         os: [macos-latest, ubuntu-latest, windows-latest]
         # 3.9 is the floor the plugin promises; 3.x is the newest. The suites run on both.
         python-version: ["3.9", "3.x"]
+        exclude:
+          # setup-python has no 3.9 build for the current ubuntu-latest image; 3.9 runs on 24.04 below.
+          - os: ubuntu-latest
+            python-version: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python-version: "3.9"
     runs-on: ${{ matrix.os }}
     defaults:
       run:

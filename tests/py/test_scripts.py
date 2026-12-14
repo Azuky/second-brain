@@ -136,7 +136,7 @@ class ScriptsTest(SandboxTest):
             self.assertEqual(r.text, "", "%s no Python: stdout empty" % n)
 
     def test_glob_vault(self):
-        g = os.path.join(self.box, "My [Brain] *ñ")
+        g = os.path.join(self.box, "My [Brain] ñ" if os.name == "nt" else "My [Brain] *ñ")
         os.makedirs(os.path.join(g, "projects", "p", "metrics"))
         write(os.path.join(g, "home.md"), FM % ("project", "ok"))
         write(os.path.join(g, "method", "rules.md"), FM % ("note", "bad"))

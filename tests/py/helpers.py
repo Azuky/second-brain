@@ -7,8 +7,32 @@ import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 FIXTURES = os.path.join(REPO, "tests", "fixtures")
-# Stubs and the finder must keep working under bash 3.2 (macOS /bin/bash), so prefer it.
-BASH = "/bin/bash" if os.path.exists("/bin/bash") else "bash"
+
+
+def _find_bash():
+    """Stubs and the finder must keep working under bash 3.2 (macOS /bin/bash), so prefer it.
+    On Windows plain `bash` may be the WSL launcher in System32 (prints UTF-16 and runs nothing),
+    so use Git Bash from its usual places, like hooks/run-hook.cmd does."""
+    if os.path.exists("/bin/bash"):
+        return "/bin/bash"
+    if os.name == "nt":
+        roots = [os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"),
+                 os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs")]
+        for root in filter(None, roots):
+            cand = os.path.join(root, "Git", "bin", "bash.exe")
+            if os.path.exists(cand):
+                return cand
+        for d in os.environ.get("PATH", "").split(os.pathsep):
+            low = d.lower()
+            if "system32" in low or "sysnative" in low or "windowsapps" in low:
+                continue
+            cand = os.path.join(d, "bash.exe")
+            if os.path.exists(cand):
+                return cand
+    return shutil.which("bash") or "bash"
+
+
+BASH = _find_bash()
 
 
 class Result:
