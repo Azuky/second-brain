@@ -36,6 +36,12 @@ def normalize_path(p: str, windows: Optional[bool] = None) -> str:
     return p
 
 
+def absolute_path(p: str) -> str:
+    """Absolute, lexically normalized (no realpath: the target may not exist)."""
+    p = os.path.abspath(normalize_path(p))
+    return "/" + p.lstrip("/") if p.startswith("//") else p
+
+
 _QUOTED = re.compile(r"`([~/][^`]*/projects/[^`]*CONTEXT\.md)`")
 _PLAIN = re.compile(r"[~/][^ `)]*/projects/[^ `)]*CONTEXT\.md")
 

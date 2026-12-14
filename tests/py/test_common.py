@@ -84,6 +84,14 @@ class NormalizePath(unittest.TestCase):
         self.assertEqual(common.normalize_path("C:\\x", True), "C:\\x")
 
 
+class AbsolutePath(unittest.TestCase):
+    def test_lexical(self):
+        self.assertEqual(common.absolute_path("/a/b/../c/./d/"), "/a/c/d")
+        self.assertEqual(common.absolute_path("/../.."), "/")
+        self.assertEqual(common.absolute_path("//a"), "/a")
+        self.assertEqual(common.absolute_path("x/y"), os.path.join(os.getcwd(), "x", "y"))
+
+
 class HookCwd(unittest.TestCase):
     def test_from_data(self):
         self.assertEqual(common.hook_cwd({"cwd": "/some/dir"}), "/some/dir")

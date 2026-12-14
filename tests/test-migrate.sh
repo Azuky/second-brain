@@ -152,40 +152,17 @@ run_mig --claude-home "$CH" --vault "$TDIR/t5/other" --apply --backup-dir "$BK"
   && pass "vault mismatch -> exit 5, both paths printed" || fail "mismatch rc=$RC out=$OUT"
 [ "$before" = "$(tree_sum "$TDIR/t5")" ] && [ ! -e "$BK" ] && pass "mismatch writes nothing" || fail "mismatch wrote files"
 
-# 6. no jq -> exit 6 with manual list
+# 6. no Python -> exit 9 + install line, nothing written (stub next to a finder that finds nothing)
 make_fx t6
-BIN="$TDIR/t6/bin"; mkdir -p "$BIN"
-case "$(uname -s)" in
-  MINGW*|MSYS*|CYGWIN*)
-    # Git Bash: symlinked/copied .exe tools lose msys-2.0.dll next to the real
-    # binary and cannot run from $BIN. Hide jq by dropping its directory from
-    # PATH instead (valid as long as that directory holds no other tool we need).
-    JQDIR="$(dirname "$(command -v jq)")"
-    NOJQ_PATH=""
-    OLDIFS="$IFS"; IFS=:
-    for d in $PATH; do [ "$d" = "$JQDIR" ] || NOJQ_PATH="${NOJQ_PATH:+$NOJQ_PATH:}$d"; done
-    IFS="$OLDIFS"
-    if [ "$JQDIR" = "$(dirname "$(command -v grep)")" ]; then NOJQ_PATH=""; fi
-    ;;
-  *)
-    for tool in bash sh grep sed awk cat dirname basename mkdir ls date shasum sha256sum sort tr head tail cut mktemp rm cp mv cmp wc perl env printf find xargs; do
-      src="$(command -v "$tool" 2>/dev/null)"
-      [ -n "$src" ] && [ -x "$src" ] && ln -s "$src" "$BIN/$tool"
-    done
-    [ -e "$BIN/jq" ] && rm -f "$BIN/jq"
-    NOJQ_PATH="$BIN"
-    ;;
-esac
-if [ -z "$NOJQ_PATH" ]; then
-  echo "SKIP: no-jq case (Git Bash: jq lives in the same directory as the other tools, cannot hide it)"
-else
-before="$(tree_sum "$TDIR/t6")"
-OUT="$(PATH="$NOJQ_PATH" /bin/bash "$MIGRATE" --claude-home "$CH" --vault "$V" --plan 2>&1)"; RC=$?
-[ "$RC" = 6 ] && pass "no jq -> exit 6" || fail "no jq rc=$RC out=$OUT"
-printf '%s\n' "$OUT" | grep -Fq "$CH/commands/close.md" && ! printf '%s\n' "$OUT" | grep -q '#block' \
-  && pass "manual list derived from manifest keys" || fail "manual list: $OUT"
-[ "$before" = "$(tree_sum "$TDIR/t6")" ] && pass "no-jq path writes nothing" || fail "no-jq modified tree"
-fi
+NOPY="$TDIR/t6/nopy"; mkdir -p "$NOPY/scripts" "$NOPY/hooks"
+cp "$MIGRATE" "$NOPY/scripts/migrate-sbm"
+printf 'SB_PY=""\nreturn 1\n' > "$NOPY/hooks/find-python"
+before="$(tree_sum "$TDIR/t6/claude-home")"
+OUT="$(PATH=/nonexistent /bin/bash "$NOPY/scripts/migrate-sbm" --claude-home "$CH" --vault "$V" --plan 2>&1)"; RC=$?
+[ "$RC" = 9 ] && pass "no Python -> exit 9" || fail "no Python rc=$RC out=$OUT"
+[ "$OUT" = "second-brain needs Python 3.9+ (macOS: xcode-select --install or brew install python; Windows: winget install Python.Python.3.13)" ] \
+  && pass "no Python: install line" || fail "no Python line: $OUT"
+[ "$before" = "$(tree_sum "$TDIR/t6/claude-home")" ] && pass "no-Python path writes nothing" || fail "no-Python modified tree"
 
 # 8. existing method.sbm-old -> timestamped name
 make_fx t8

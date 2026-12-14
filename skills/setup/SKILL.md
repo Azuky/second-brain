@@ -45,13 +45,15 @@ Act on the exit code:
        the message (it names the old path), tell the user to set "Vault
        folder" in `/config` to that old path, then run `/second-brain:setup`
        again. Stop.
-     - **6**: `jq` is not installed, so the migration cannot run
-       automatically. Show the manual list it printed and stop.
      - **1**: there was nothing to migrate. Say so and re-run the setup
        command above.
      - **2** or **7**: show the message and stop (7 names the path that could
        not be written).
   Quote every path.
+- **9**: Python 3.9+ is not installed (also possible from `migrate-sbm`). Tell
+  the user in plain words that the plugin needs Python 3.9 or newer, show the
+  install line the script printed, then ask them to install it, restart Claude
+  Code and run `/second-brain:setup` again. Stop.
 - **8**: the "Vault folder" setting is empty or still a placeholder (it was never saved; this is also the shared guidance for the pre-check above). Tell the
   user in plain words: open `/config`, edit and save "Vault folder" (the
   default shown there is not saved until it is edited), restart Claude Code,

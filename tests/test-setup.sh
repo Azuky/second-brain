@@ -152,5 +152,14 @@ case "$OUT" in *"unsupported vault path"*) pass "~user: message" ;; *) fail "~us
 [ -z "$(ls -A "$TILDE")" ] && [ ! -e "$HOME/../~bob" ] && pass "~user: nothing created" || fail "~user created something"
 cd "$SCRIPT_DIR"
 
+# no Python -> exit 9 + install line, nothing written
+NOPY="$TDIR/nopy"; mkdir -p "$NOPY/scripts" "$NOPY/hooks"
+cp "$SETUP" "$NOPY/scripts/setup"
+printf 'SB_PY=""\nreturn 1\n' > "$NOPY/hooks/find-python"
+OUT="$(PATH=/nonexistent /bin/bash "$NOPY/scripts/setup" --plugin-root "$REPO_ROOT" --vault "$TDIR/vnopy" --claude-home "$CH" 2>&1)"; RC=$?
+[ "$RC" = 9 ] && [ ! -e "$TDIR/vnopy" ] && pass "no Python -> exit 9, nothing written" || fail "no Python rc=$RC out=$OUT"
+[ "$OUT" = "second-brain needs Python 3.9+ (macOS: xcode-select --install or brew install python; Windows: winget install Python.Python.3.13)" ] \
+  && pass "no Python: install line" || fail "no Python line: $OUT"
+
 echo "Passed: $PASS_COUNT  Failed: $FAIL_COUNT"
 [ "$FAIL_COUNT" -eq 0 ]
