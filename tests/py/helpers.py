@@ -56,6 +56,9 @@ class Result:
 def clean_env(**extra):
     """Like `env -i PATH=$PATH HOME=... VAR=...`: only PATH plus what is given (None drops a var)."""
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+    # CI pins the interpreter per matrix leg; keep it, or a bare PATH may find none (Windows toolcache)
+    if os.environ.get("SECOND_BRAIN_PYTHON"):
+        env["SECOND_BRAIN_PYTHON"] = os.environ["SECOND_BRAIN_PYTHON"]
     env.update({k: v for k, v in extra.items() if v is not None})
     return env
 
@@ -72,11 +75,8 @@ def run(args, stdin="", env=None, cwd=None, bash=True):
     """Run a script (through bash by default) and capture rc/stdout/stderr. stdin is str or bytes."""
     cmd = ([BASH] if bash else []) + list(args)
     data = stdin.encode("utf-8") if isinstance(stdin, str) else stdin
-    env = dict(env if env is not None else clean_env())
-    if os.name == "nt":
-        # Git Bash started from a native process globs its arguments ({x} -> x): keep them verbatim
-        env["MSYS"] = (env.get("MSYS", "") + " noglob").strip()
-    return Result(subprocess.run(cmd, input=data, env=env, cwd=cwd, capture_output=True))
+    return Result(subprocess.run(cmd, input=data, env=env if env is not None else clean_env(),
+                                 cwd=cwd, capture_output=True))
 
 
 def write(path, text="", mode="w"):

@@ -21,6 +21,12 @@ PYLINE = ("second-brain needs Python 3.9+ (macOS: xcode-select --install or brew
 SBM_RE = re.compile(r"check-close|check-brief|metrics-event")
 
 
+def backed_up(bk, p):
+    """Where --apply backs up absolute path p: <bk><p>, with the drive as a folder on Windows (C: -> C)."""
+    drive, rest = os.path.splitdrive(p)
+    return os.path.join(bk, drive.replace(":", ""), rest.lstrip("/\\")) if drive else bk + p
+
+
 def tree_sum(d):
     out = []
     for root, _, files in os.walk(d):
@@ -136,10 +142,10 @@ class MigrateTest(SandboxTest):
         self.assertEqual(rc, 0, "apply exits 0: " + out)
         for p in removed:
             self.assertFalse(os.path.exists(p), "still there: " + p)
-            self.assertTrue(os.path.isfile(self.bk + p), "no backup (mirroring absolute paths): " + p)
-        self.assertTrue(filecmp.cmp(self.bk + os.path.join(self.ch, "settings.json"), before_s, False),
+            self.assertTrue(os.path.isfile(backed_up(self.bk, p)), "no backup (mirroring absolute paths): " + p)
+        self.assertTrue(filecmp.cmp(backed_up(self.bk, os.path.join(self.ch, "settings.json")), before_s, False),
                         "pre-edit settings.json backed up")
-        self.assertTrue(filecmp.cmp(self.bk + os.path.join(self.ch, "CLAUDE.md"), before_c, False),
+        self.assertTrue(filecmp.cmp(backed_up(self.bk, os.path.join(self.ch, "CLAUDE.md")), before_c, False),
                         "pre-edit CLAUDE.md backed up")
         s = load(os.path.join(self.ch, "settings.json"))
         self.assertEqual(s["model"], "opus")
@@ -250,7 +256,7 @@ class MigrateTest(SandboxTest):
         for f in ("agents/implementer.md agents/tester.md commands/close.md commands/gate.md commands/kickoff.md "
                   "commands/learn.md commands/new-project.md commands/start.md hooks/check-brief.sh "
                   "hooks/check-close.sh hooks/metrics-event.sh").split():
-            self.assertIn("  %s/%s" % (self.ch, f), ls, "CRLF plan misses: " + f)
+            self.assertIn("  " + os.path.join(self.ch, *f.split("/")), ls, "CRLF plan misses: " + f)
         self.assertIn("SETTINGS: remove 6 hook entries", ls)
         self.assertIn("CLAUDE.md: remove managed block", ls)
         rc, out = self.mig("--claude-home", self.ch, "--vault", self.v, "--apply", "--backup-dir", self.bk, env=env)

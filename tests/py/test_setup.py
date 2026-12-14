@@ -46,8 +46,8 @@ class SetupTest(SandboxTest):
         self.ch = os.path.join(self.box, "claude-home")  # empty fixture claude home
         os.makedirs(self.ch)
 
-    def setup(self, *args, cwd=None):
-        r = run([SETUP, "--plugin-root", REPO] + list(args), env=clean_env(HOME=self.home), cwd=cwd)
+    def setup(self, *args, cwd=None, **env):
+        r = run([SETUP, "--plugin-root", REPO] + list(args), env=clean_env(HOME=self.home, **env), cwd=cwd)
         return r.rc, r.both
 
     def p(self, *a):
@@ -165,7 +165,9 @@ class SetupTest(SandboxTest):
         rc, out = self.setup("--vault", "", "--claude-home", self.ch)
         self.assertEqual(rc, 8, "empty --vault -> exit 8")
         self.assertRegex(out, r"/config.*edit and save")
-        rc, out = self.setup("--vault", "${user_config.vault}", "--claude-home", self.ch, cwd=self.box)
+        # Git Bash started from a native process brace-expands its arguments ({x} -> x) unless noglob
+        rc, out = self.setup("--vault", "${user_config.vault}", "--claude-home", self.ch, cwd=self.box,
+                             MSYS="noglob" if os.name == "nt" else None)
         self.assertEqual(rc, 8, "literal placeholder --vault -> exit 8")
         self.assertIn("/config", out)
         self.assertEqual(os.listdir(nocfg), [], "exit 8: nothing created")
