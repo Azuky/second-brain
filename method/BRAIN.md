@@ -55,6 +55,8 @@ tags: []
 ---
 ```
 
+Hubs may set `delivery: ask` (ask before opening PRs/MRs in that project; absent → open and report).
+
 `type` + `project` + `date` enable the agent's grep searches and the human's
 Dataview/Bases queries without opening each note.
 
@@ -75,6 +77,7 @@ type: hub
 project: <project>
 date: <YYYY-MM-DD>
 status: active
+# delivery: ask   # uncomment: ask before opening PRs/MRs here
 ---
 # <project>
 - **What it is:** <1-2 lines>

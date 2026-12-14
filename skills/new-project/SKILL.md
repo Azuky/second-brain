@@ -13,8 +13,8 @@ Vault: `${user_config.vault}`.
 
 ## Pre-checks (if any fails, stop and report)
 
-1. You're at the root of a git repo. If there's no repo yet, propose
-   `git init` — it's a git command: requires my explicit approval.
+1. You're at the root of a git repo. If there's no repo yet, run
+   `git init` and report it.
 2. Neither `CLAUDE.local.md` here nor `<vault>/projects/<name>/` already
    exists. If they do, the project is already registered: report the state
    and stop.
@@ -44,9 +44,16 @@ Vault: `${user_config.vault}`.
 5. `.claude/settings.local.json`:
    - `allow`: the repo's real build/test/lint commands + reads (`grep`,
      `find`, `ls`, `cat`) + `Read` of the vault.
-   - `deny`: `Read` of `.env*`, `*.pem`, `*.key`, `secrets/`,
-     `credentials/`, `.aws/`, `.ssh/`.
-   - `ask`: `git add/commit/push/checkout`, `rm`, `mv`.
+   - `deny`:
+     `Read(//**/.env)`, `Read(//**/.env.local)`, `Read(//**/.env.*.local)`,
+     `Read(//**/.env.development)`, `Read(//**/.env.production)`,
+     `Read(//**/.env.test)`, `Read(//**/.env.staging)`,
+     `Read(//**/.env.workspace)`, the same eight with `Edit(...)`,
+     `Read(//**/*.pem)`, `Read(//**/*.key)`, `Read(//**/secrets/**)`,
+     `Read(//**/credentials/**)`, `Read(//**/.aws/**)`, `Read(//**/.ssh/**)`,
+     `Read(//**/secrets.*/**)`, `Edit(//**/secrets.*/**)`.
+     Named `.env` files only, so `.env.example` / `.env.*.example` stay
+     readable and editable.
 
 ## Code graph (opt-in, large repos only)
 
@@ -65,4 +72,4 @@ Vault: `${user_config.vault}`.
    the reminder that the first work session is opened with `/second-brain:start`.
 
 Fixed rules: don't touch anything versioned in the repo (the method is not
-imposed on the team) and don't run any git command without approval.
+imposed on the team) and git follows the method's rules (act, then report).

@@ -51,6 +51,6 @@ with a date.
 
 - The brief's "TO DECIDE" items are design decisions → resolved with me,
   never invent them.
-- No git without my approval (including `git init` if the repo is new).
+- Git follows the method's rules: act, then report (`git init` included).
 - When done, report: brief saved, notes created, plan approved, and the
   reminder to close with /second-brain:close.

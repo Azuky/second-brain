@@ -21,8 +21,11 @@ everything you learn is written down.
   your session.
 - Two **agents**, `second-brain:implementer` and `second-brain:tester`, for
   delegated implementation and testing.
-- **Safety rules**: no git commits/pushes or deletions without your explicit
-  approval, and secrets are never read or stored.
+- **Safety rules**: routine steps (install, branch, commit, push, PR,
+  recoverable deletions) run without asking and are reported; pushing to
+  `main`, force-push, merging and unrecoverable deletions still ask first; a
+  project can require a yes before PRs with `delivery: ask` in its hub.
+  Secrets are never read or stored.
 
 ## Install
 
