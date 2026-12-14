@@ -48,7 +48,7 @@ Observable behavior:
 - Don't make design decisions: doubts come back in the report.
 - Invoke only the skills named above; don't pick skills on your own.
 
-## Report format (mandatory, max ~30 lines)
+## Report format (mandatory, compact)
 1. Detected stack/framework + conventions followed (1-2 lines)
 2. Files touched and what changed in each (1 line per file)
 3. Verification — one line per command, EXACTLY this shape (the harness

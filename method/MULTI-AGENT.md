@@ -56,7 +56,7 @@ Fixed rules (they go in the prompt of every subagent definition):
    report, and if they're decisions, from the parent to the human.
 5. **Not done until every acceptance criterion has evidence.** Run the
    brief's "Acceptance criteria" commands, exercise each behavior item, and
-   return the report in the required format (max ~30 lines) with one line of
+   return the report in the required format (compact) with one line of
    evidence per criterion. Verification lines use the machine-checkable
    shape ``Verification: `<command>` → <literal result>`` — the
    `check-brief.sh` hook (SubagentStop) checks the final report of every
@@ -76,7 +76,7 @@ integrated and aren't maintained:
 
 | Role | Covered by | Notes |
 |---|---|---|
-| Search, read, summarize, verify state | **Explore** (native subagent, read-only) | Optimized for sweeps: reads excerpts, not whole files. Inherits the parent model unless `model` is passed: quick → `haiku`, medium → `sonnet`, very thorough → `opus`. Anything beyond a single lookup is delegated to it (rules.md) |
+| Search, read, summarize, verify state | **Explore** (native subagent, read-only) | Optimized for sweeps: reads excerpts, not whole files. Inherits the parent model unless `model` is passed: quick → `haiku`, medium → `sonnet`, very thorough → `opus`. Open-ended searches are delegated to it (rules.md) |
 | Review a diff against conventions | **/code-review** (native) | Multi-level; needs no own definition |
 
 The work ones are defined **once at the personal level** in
@@ -110,7 +110,7 @@ Fixed rules:
 - Don't make design decisions: doubts go in the report.
 - You are not done until every acceptance criterion has evidence: run the
   brief's "Acceptance criteria" commands and paste the literal result.
-- Report (max ~30 lines): detected stack, files touched (1 line each),
+- Report (compact): detected stack, files touched (1 line each),
   verification (command + result), criteria evidence (1 line per
   criterion), findings, doubts/blockers.
 ```
