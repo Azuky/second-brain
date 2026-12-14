@@ -93,6 +93,12 @@ for spec in "reviewer-ui:no visible change" "reviewer-ux:no user-facing change";
     if grep -qiF "$t" "$f" 2>/dev/null; then pass "$a: has '$t'"; else fail "$a: missing '$t'"; fi
   done
 done
+g=skills/gate/SKILL.md
+for s in second-brain:reviewer-code second-brain:reviewer-security second-brain:reviewer-ui second-brain:reviewer-ux \
+         '# REVIEW BRIEF' 'Visible' 'did not complete' 'CLAUDE.local.md' 'gate with screens' 'GATE: READY' 'review-checklist.md'; do
+  if grep -qF "$s" "$g"; then pass "gate: has '$s'"; else fail "gate: missing '$s'"; fi
+done
+if grep -qE 'Sensitive.*additionally' "$g"; then fail "gate: parent still runs /security-review"; else pass "gate: security via reviewer"; fi
 if grep -qE 'max|ultra' agents/reviewer-code.md 2>/dev/null && grep -qF -- '--fix' agents/reviewer-code.md; then
   pass "reviewer-code: forbids max/ultra/--fix"; else fail "reviewer-code: max/ultra/--fix rule missing"; fi
 
