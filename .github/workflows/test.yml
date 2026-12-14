@@ -1,7 +1,13 @@
 name: Plugin tests
 on:
+  # main gets a post-merge check; branches are tested through their PR (one run per push, not two)
   push:
+    branches: [main]
   pull_request:
+concurrency:
+  # a new push cancels the run it supersedes
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -10,6 +16,15 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-latest, ubuntu-latest, windows-latest]
+        # 3.9 is the floor the plugin promises; 3.x is the newest. The suites run on both.
+        python-version: ["3.9", "3.x"]
+        exclude:
+          # setup-python has no 3.9 build for the current ubuntu-latest image; 3.9 runs on 24.04 below.
+          - os: ubuntu-latest
+            python-version: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python-version: "3.9"
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -17,9 +32,16 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: ${{ matrix.python-version }}
       # git, bash and jq ship on the runners (Git for Windows provides bash on
-      # windows-latest); no install step needed.
+      # windows-latest); jq is only used by the frozen sbm fixture. The override
+      # makes the suites run on exactly the Python of this matrix leg.
       - name: Test suites
+        env:
+          SECOND_BRAIN_PYTHON: ${{ steps.py.outputs.python-path }}
         run: bash tests/run-all.sh
       # Catches whitespace-dirty files introduced by a PR.
       - name: Whitespace
@@ -27,11 +49,14 @@ jobs:
 
   validate:
     # Strict manifest validation with the real Claude Code CLI. The same
-    # ICON_MISSING-only tolerance as tests/check-content.sh (no plugin icon by
+    # ICON_MISSING-only tolerance as tests/py/test_content.py (no plugin icon by
     # user decision), because validation is run by that script.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
       - name: Install Claude Code
         run: |
           curl -fsSL https://claude.ai/install.sh | bash
@@ -39,4 +64,4 @@ jobs:
       - name: claude plugin validate --strict
         run: |
           claude --version
-          bash tests/check-content.sh
+          python -I -m unittest discover -s tests/py -t . -p test_content.py

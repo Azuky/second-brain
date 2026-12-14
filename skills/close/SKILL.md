@@ -23,10 +23,10 @@ write it as `"$HOME/…"`: a quoted `~` does not expand.
 3. Update the vault's CONTEXT.md: task, new decisions, open questions,
    "Current state" with ISO date `YYYY-MM-DD`.
 4. **Metrics**: ask me two things — task `type` (feat / bug / refactor /
-   spike) and optional `estimate` (points or time I had assigned) — then, if
-   `jq` is available, run the collector and append its stdout line (it emits
-   the complete record). If `jq` is not available, say in one line that
-   metrics are skipped and go on:
+   spike) and optional `estimate` (points or time I had assigned) — then run
+   the collector and append its stdout line (it emits the complete record). If
+   it prints "second-brain needs Python 3.9+" on stderr and nothing on stdout,
+   say in one line that metrics are skipped and go on:
 
    ```
    bash "${CLAUDE_PLUGIN_ROOT}/method/scripts/collect-metrics.sh" \

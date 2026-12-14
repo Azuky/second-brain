@@ -1,0 +1,316 @@
+"""Content checks for the second-brain plugin: skills, agents, method docs, vault skeleton, hook refs."""
+import glob
+import os
+import re
+import shutil
+import subprocess
+import unittest
+
+from tests.py.helpers import REPO, SandboxTest
+
+SKILLS = "start close learn kickoff gate new-project setup".split()
+NOMODEL = "kickoff new-project setup".split()
+
+
+def rd(rel):
+    """File text, or "" when missing (like grep on a missing file)."""
+    try:
+        with open(os.path.join(REPO, rel), encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def grep_r(pattern, targets, flags=0):
+    """Recursive grep: list of 'path:line: text' for lines matching the regex."""
+    rx = re.compile(pattern, flags)
+    hits = []
+    for t in targets:
+        full = os.path.join(REPO, t)
+        if os.path.isfile(full):
+            paths = [full]
+        else:
+            paths = [os.path.join(d, n) for d, ds, ns in os.walk(full)
+                     if "__pycache__" not in d for n in ns]
+        for p in sorted(paths):
+            try:
+                with open(p, encoding="utf-8", errors="replace") as f:
+                    for i, line in enumerate(f, 1):
+                        if rx.search(line.rstrip("\n")):
+                            hits.append("%s:%d:%s" % (p, i, line.rstrip("\n")))
+            except OSError:
+                pass
+    return hits
+
+
+def lines_of(text, pattern, flags=0):
+    rx = re.compile(pattern, flags)
+    return [l for l in text.split("\n") if rx.search(l)]
+
+
+def frontmatter(text, strict_first=True):
+    """Lines between the leading '---' and the next '---' ("" when the file does not open with ---)."""
+    lines = text.split("\n")
+    if not lines or lines[0] != "---":
+        return []
+    out = []
+    for l in lines[1:]:
+        if l == "---":
+            break
+        out.append(l)
+    return out
+
+
+def fm_value(fm, key):
+    for l in fm:
+        m = re.match(r"^%s: *(.*)$" % key, l)
+        if m:
+            return m.group(1)
+    return ""
+
+
+class TestLayout(unittest.TestCase):
+    def test_dirs_exist(self):
+        for d in "skills agents method vault-skeleton hooks".split():
+            with self.subTest(name="dir %s exists" % d):
+                self.assertTrue(os.path.isdir(os.path.join(REPO, d)))
+
+    def test_no_placeholders(self):
+        self.assertEqual(grep_r("@@", "skills agents method vault-skeleton hooks".split()), [])
+
+    def test_templates_free_of_plugin_root(self):
+        bad = [p for p in glob.glob(os.path.join(REPO, "method", "*.template.md"))
+               if "CLAUDE_PLUGIN_ROOT" in rd(os.path.relpath(p, REPO))]
+        self.assertEqual(bad, [])
+
+    def test_no_bare_slash_commands(self):
+        hits = grep_r(r"(^|[^:a-z-])/(start|close|learn|kickoff|gate|new-project)\b",
+                      ["skills", "agents", "method"])
+        self.assertEqual(hits, [])
+
+    def test_no_sbm_install_paths(self):
+        hits = grep_r(r"~/\.claude/(commands|agents|hooks)|\./sbm", ["skills", "agents", "method"])
+        self.assertEqual(hits, [])
+
+
+class TestSkills(unittest.TestCase):
+    def test_frontmatter(self):
+        for s in SKILLS:
+            path = "skills/%s/SKILL.md" % s
+            with self.subTest(name=s):
+                self.assertTrue(os.path.isfile(os.path.join(REPO, path)), "%s missing" % path)
+                fm = frontmatter(rd(path))
+                self.assertEqual(fm_value(fm, "name"), s, "%s: name matches folder" % s)
+                self.assertTrue(fm_value(fm, "description"), "%s: description set" % s)
+                has = "disable-model-invocation: true" in fm
+                self.assertEqual(has, s in NOMODEL, "%s: disable-model-invocation" % s)
+
+    def test_no_unexpected_skills(self):
+        for f in sorted(glob.glob(os.path.join(REPO, "skills", "*", "SKILL.md"))):
+            s = os.path.basename(os.path.dirname(f))
+            with self.subTest(name=s):
+                self.assertIn(s, SKILLS, "unexpected skill %s" % s)
+
+
+class TestAgents(unittest.TestCase):
+    def test_agents_named(self):
+        for a in "implementer tester reviewer-code reviewer-security reviewer-ui reviewer-ux".split():
+            with self.subTest(name="agent %s" % a):
+                f = "agents/%s.md" % a
+                self.assertTrue(os.path.isfile(os.path.join(REPO, f)))
+                self.assertIn("name: %s" % a, rd(f).split("\n"))
+
+    def test_subagent_type_prefixed(self):
+        hits = [h for h in grep_r("subagent_type", ["skills", "agents", "method"])
+                if re.search("implementer|tester|reviewer-", h) and "second-brain:" not in h]
+        self.assertEqual(hits, [])
+
+    def test_gate_reviewers(self):
+        for a, m in [("reviewer-code", "sonnet"), ("reviewer-security", "opus"),
+                     ("reviewer-ui", "sonnet"), ("reviewer-ux", "sonnet")]:
+            f = "agents/%s.md" % a
+            text = rd(f)
+            fm = frontmatter(text)
+            with self.subTest(name=a):
+                for k in ("description", "tools", "model"):
+                    self.assertTrue(any(l.startswith(k + ": ") for l in fm), "%s: %s missing" % (a, k))
+                self.assertIn("model: %s" % m, fm, "%s: model not %s" % (a, m))
+                tools = [l for l in fm if l.startswith("tools:")]
+                self.assertFalse(any(re.search(r"(^|[ ,:])(Edit|Write|NotebookEdit)([ ,]|$)", l) for l in tools),
+                                 "%s: has write tools" % a)
+                for s in ("VERDICT: PASS", "COVERAGE:", "# REVIEW BRIEF"):
+                    self.assertIn(s, text, "%s: missing '%s'" % (a, s))
+
+    def test_code_and_security_reviewers_run_builtin(self):
+        for a, c in [("reviewer-code", "/code-review"), ("reviewer-security", "/security-review")]:
+            text = rd("agents/%s.md" % a)
+            with self.subTest(name=a):
+                tools = [l for l in text.split("\n") if l.startswith("tools:")]
+                for t in ("Skill", "Agent"):
+                    self.assertTrue(any(re.search(r"(^|[ ,:])%s([ ,]|$)" % t, l) for l in tools),
+                                    "%s: tool %s missing" % (a, t))
+                self.assertIn(c, text, "%s: does not run %s" % (a, c))
+                self.assertTrue(re.search(r"fails?.*(own checks|COVERAGE)|COVERAGE.*fail", text, re.I | re.M),
+                                "%s: no built-in failure rule" % a)
+
+    def test_ui_ux_reviewers(self):
+        for a, s in [("reviewer-ui", "no visible change"), ("reviewer-ux", "no user-facing change")]:
+            text = rd("agents/%s.md" % a).lower()
+            for t in ("code only", "new_page", s):
+                with self.subTest(name="%s: %s" % (a, t)):
+                    self.assertIn(t.lower(), text)
+
+    def test_untracked_and_pageid(self):
+        for a in "reviewer-code reviewer-security reviewer-ui reviewer-ux".split():
+            with self.subTest(name="%s: reads untracked files" % a):
+                self.assertIn("Untracked:", rd("agents/%s.md" % a))
+        for a in ("reviewer-ui", "reviewer-ux"):
+            with self.subTest(name="%s: targets its own pageId" % a):
+                self.assertIn("pageId", rd("agents/%s.md" % a))
+
+    def test_reviewer_code_rules(self):
+        text = rd("agents/reviewer-code.md")
+        self.assertNotIn("<Effort> <Repo>", text, "passes repo path to /code-review")
+        self.assertTrue(re.search("max|ultra", text) and "--fix" in text, "max/ultra/--fix rule missing")
+
+
+class TestGate(unittest.TestCase):
+    def setUp(self):
+        self.g = rd("skills/gate/SKILL.md")
+
+    def test_gate_content(self):
+        for s in ["second-brain:reviewer-code", "second-brain:reviewer-security", "second-brain:reviewer-ui",
+                  "second-brain:reviewer-ux", "# REVIEW BRIEF", "Visible", "did not complete", "CLAUDE.local.md",
+                  "gate with screens", "GATE: READY", "review-checklist.md"]:
+            with self.subTest(name="gate: has '%s'" % s):
+                self.assertIn(s, self.g)
+
+    def test_gate_untracked_in_brief(self):
+        self.assertTrue("git ls-files --others --exclude-standard" in self.g and "Untracked:" in self.g)
+
+    def test_gate_screens_sequential(self):
+        self.assertIn("one after the other", self.g.lower())
+
+    def test_gate_security_via_reviewer(self):
+        self.assertIsNone(re.search("Sensitive.*additionally", self.g), "parent still runs /security-review")
+
+
+class TestMethodDocs(unittest.TestCase):
+    def test_method_docs_nonempty(self):
+        names = ("BRAIN CLAUDE-LOCAL.template CONTEXT.template GRAPHIFY METRICS MODEL-ROUTING MULTI-AGENT "
+                 "PROJECT-BRIEF.template README REVIEW-CHECKLIST.template SKILLS-REGISTRY TASK-BRIEF.template").split()
+        for m in names:
+            with self.subTest(name="method/%s.md" % m):
+                self.assertTrue(rd("method/%s.md" % m))
+        with self.subTest(name="method/rules.md"):
+            self.assertTrue(rd("method/rules.md"))
+
+    def test_skeleton_home(self):
+        self.assertTrue(rd("vault-skeleton/home.md"))
+
+    def test_close_telemetry_always_runs(self):
+        t = rd("skills/close/SKILL.md")
+        self.assertIn("CLAUDE_PLUGIN_ROOT}/method/scripts/collect-metrics.sh", t)
+        self.assertNotIn("jq", t)
+
+
+class TestHookRefs(unittest.TestCase):
+    def test_hooks_json_scripts_exist_and_executable(self):
+        refs = sorted(set(re.findall(r'run-hook\.cmd\\" ([a-z-]*)', rd("hooks/hooks.json"))))
+        self.assertTrue(refs, "hooks.json: no script references found")
+        for r in refs:
+            with self.subTest(name="hook script %s" % r):
+                p = os.path.join(REPO, "hooks", r)
+                self.assertTrue(os.path.isfile(p) and os.access(p, os.X_OK))
+
+
+class TestPlanFlow(unittest.TestCase):
+    def setUp(self):
+        self.rules = rd("method/rules.md")
+
+    def test_no_plan_mode(self):
+        hits = grep_r(r"plan mode|plan-mode",
+                      ["method/rules.md", "skills", "method/PROJECT-BRIEF.template.md", "method/MULTI-AGENT.md"], re.I)
+        self.assertEqual(hits, [])
+        self.assertIsNone(re.search(r"Enter \**plan mode", rd("method/README.md"), re.I),
+                          "README tells to enter plan mode")
+
+    def test_rules_keys(self):
+        for k in ["superpowers:brainstorming", "superpowers:writing-plans", "specs/<YYYY-MM-DD>", "docs/superpowers/",
+                  "quick → `haiku`", "medium → `sonnet`", "very thorough → `opus`", "EnterPlanMode",
+                  "standing instruction", "open-ended", "separate brief"]:
+            with self.subTest(name="rules.md has %s" % k):
+                self.assertIn(k, self.rules)
+
+    def test_override_covers_implementer(self):
+        lines = self.rules.split("\n")
+        ok = any("second-brain:implementer" in "\n".join(lines[i:i + 5])
+                 for i, l in enumerate(lines) if "standing instruction" in l)
+        self.assertTrue(ok, "override covers Explore only")
+
+    def test_known_file_lookup(self):
+        self.assertIn("a known file or symbol stays inline", self.rules)
+
+    def test_specs_and_writing_plans(self):
+        self.assertIn("superpowers:writing-plans", rd("skills/kickoff/SKILL.md"))
+        self.assertIn("specs/", rd("skills/new-project/SKILL.md"))
+        self.assertIn("specs/", rd("method/BRAIN.md"))
+
+
+class TestAutonomy(unittest.TestCase):
+    def test_no_approval_gates(self):
+        hits = grep_r(r"leav(e|es|ing) (the|a) commit message|without (my |your )?(explicit )?(approval|confirmation)"
+                      r"|requires? (my )?(explicit )?approval|always with approval|with my OK|git only with your OK",
+                      ["method", "skills", "agents", "hooks", "README.md"], re.I)
+        self.assertEqual(hits, [])
+
+    def test_rules_phrases(self):
+        rules = rd("method/rules.md")
+        for s in ("Act, then report", "Still ask first", "delivery: ask", "force-push", "merging a PR/MR"):
+            with self.subTest(name="rules: %s" % s):
+                self.assertIn(s, rules)
+
+    def test_hub_template_delivery(self):
+        self.assertIn("delivery: ask", rd("method/BRAIN.md"))
+
+    def test_deny_list(self):
+        files = ["skills/new-project/SKILL.md", "method/README.md"]
+        for f in files:
+            t = rd(f)
+            with self.subTest(name=f):
+                self.assertIsNone(re.search(r'`ask`:|"ask": \[', t), "%s still writes an ask list" % f)
+                self.assertTrue("Read(//**/*.pem)" in t and "Read(**/" not in t, "%s: deny list not the new // set" % f)
+                n = len(lines_of(t, r"(Read|Edit)\(//\*\*/"))
+                self.assertEqual(n, 24, "%s: %d deny lines (want 24)" % (f, n))
+        self.assertTrue(any("Edit(//**/secrets.*/**)" in rd(f) for f in files), "deny list lacks Edit secrets entry")
+
+
+class TestManifestValidate(SandboxTest):
+    def test_strict_validate(self):
+        if not shutil.which("claude"):
+            self.skipTest("claude not found; strict validation not run")
+        exp = os.path.join(self.box, "export")
+        os.makedirs(exp)
+        paths = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+                               cwd=REPO, capture_output=True).stdout.decode("utf-8", "replace").split("\n")
+        for p in paths:
+            if not p or p == "CLAUDE.local.md" or p.startswith(".idea/"):
+                continue
+            src = os.path.join(REPO, p)
+            if not os.path.exists(src):
+                continue
+            os.makedirs(os.path.join(exp, os.path.dirname(p)), exist_ok=True)
+            shutil.copy2(src, os.path.join(exp, p))
+        cp = subprocess.run(["claude", "plugin", "validate", "--strict", "."], cwd=exp,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        out = cp.stdout.decode("utf-8", "replace")
+        # ICON_MISSING is tolerated on purpose: the user decided (2026-10-25) to ship
+        # the plugin without an icon for now. This is not a temporary gap.
+        rest = [l for l in out.split("\n")
+                if re.search(r"warn|error|✘|✗|fail", l, re.I) and "ICON_MISSING" not in l
+                and not re.search(r"Validating|passed with|0 error", l, re.I)]
+        self.assertTrue(cp.returncode == 0 or ("ICON_MISSING" in out and not rest), "strict validate: %s" % out)
+
+
+if __name__ == "__main__":
+    unittest.main()
