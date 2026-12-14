@@ -16,8 +16,8 @@ version here and in the pieces. To detect outdated copies:
 **What v4.0 adds** (enforcement, gate, telemetry): task briefs carry
 **acceptance criteria** and 0–2 skills from a curated registry
 (`SKILLS-REGISTRY.md`); a SubagentStop hook (`check-brief.sh`) blocks
-subagent reports without verification evidence; **`/second-brain:gate`** runs risk-based
-review lenses before any commit (READY/NOT-READY, max 2 fix
+subagent reports without verification evidence; **`/second-brain:gate`** runs tests/lint and
+code/security/UI/UX reviewer subagents chosen by the diff before any commit (READY/NOT-READY, max 2 fix
 cycles); real MR comments feed a per-project `review-checklist.md` via
 `/second-brain:learn review`; and every closed task leaves a metrics line — durations,
 tokens by model, estimate vs. actual (`METRICS.md`).
@@ -47,8 +47,8 @@ simple team documentation remains; everything else lives in the vault.
 | `skills/learn` | `/second-brain:learn` — capture study in the vault's `learning/` |
 | `skills/new-project` | `/second-brain:new-project` — register a project in one step |
 | `skills/kickoff` | `/second-brain:kickoff` — master prompt → register + brief + brain + first plan |
-| `skills/gate` | `/second-brain:gate` — risk-based pre-commit gate (v4): review lenses + fix cycle + READY/NOT-READY |
-| `agents/` | Domain subagents (`second-brain:implementer`, `second-brain:tester`). Sweeps → native **Explore**; review → native `/code-review` |
+| `skills/gate` | `/second-brain:gate` — pre-commit gate: tests/lint + code/security/UI/UX reviewer subagents + fix cycle + READY/NOT-READY |
+| `agents/` | Domain subagents (`second-brain:implementer`, `second-brain:tester`, gate reviewers `second-brain:reviewer-code`, `-security`, `-ui`, `-ux`). Sweeps → native **Explore** |
 | `hooks/check-close` (Stop / PreCompact) | Close enforcement (§6.3) |
 | `hooks/check-brief` (SubagentStop) | Brief enforcement (v4): blocks subagent reports without verification evidence |
 | `hooks/metrics-event` (SessionStart / SubagentStop / Stop) | Telemetry events (v4): timestamps for durations — never blocks |
@@ -137,7 +137,7 @@ They live in the plugin's `method/rules.md` and apply to all projects:
    it well (`MODEL-ROUTING.md`). The parent verifies the report before
    considering the task done (`MULTI-AGENT.md`).
 7. **Gate before commit (v4).** Code destined for a commit/MR passes `/second-brain:gate`
-   on the integrated diff: risk-scaled review lenses + the project's
+   on the integrated diff: reviewer subagents chosen by the diff + the project's
    `review-checklist.md`; only READY enables the commit. Real MR
    comments feed the checklist via `/second-brain:learn review`.
 

@@ -48,7 +48,7 @@
   delegate a change that can stand as a separate brief (own files and
   acceptance check) and is worth a subagent re-reading code; small or
   coupled edits stay inline. By goal: search → **Explore**; implement → **`second-brain:implementer`**; tests →
-  **`second-brain:tester`**; diff review → **`/code-review`**. The subagents
+  **`second-brain:tester`**; diff review → **`/second-brain:gate`** (reviewer subagents). The subagents
   are **generic-role** and detect the repo's stack — conventions live in its
   `CLAUDE.local.md`. Briefs carry acceptance criteria + 0–2 skills from
   `SKILLS-REGISTRY.md` in the method docs.
