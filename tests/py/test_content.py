@@ -142,7 +142,7 @@ class TestAgents(unittest.TestCase):
                     self.assertIn(s, text, "%s: missing '%s'" % (a, s))
 
     def test_code_and_security_reviewers_run_builtin(self):
-        for a, c in [("reviewer-code", "/code-review"), ("reviewer-security", "/security-review")]:
+        for a, c in [("reviewer-security", "/security-review")]:
             text = rd("agents/%s.md" % a)
             with self.subTest(name=a):
                 tools = [l for l in text.split("\n") if l.startswith("tools:")]
@@ -168,10 +168,14 @@ class TestAgents(unittest.TestCase):
             with self.subTest(name="%s: targets its own pageId" % a):
                 self.assertIn("pageId", rd("agents/%s.md" % a))
 
-    def test_reviewer_code_rules(self):
+    def test_reviewer_code_own_steps(self):
         text = rd("agents/reviewer-code.md")
-        self.assertNotIn("<Effort> <Repo>", text, "passes repo path to /code-review")
-        self.assertTrue(re.search("max|ultra", text) and "--fix" in text, "max/ultra/--fix rule missing")
+        self.assertIn("tools: Read, Grep, Glob, Bash", frontmatter(text))
+        for s in ("/code-review", "git diff origin/HEAD"):
+            self.assertNotIn(s, text)
+        for s in ("`low`", "`medium`", "`high`", "`xhigh`", "second look", "important", "pre_existing",
+                  "nit", "Previous findings", "COVERAGE: code — "):
+            self.assertIn(s, text)
 
 
 class TestGate(unittest.TestCase):
