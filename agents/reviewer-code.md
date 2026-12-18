@@ -85,7 +85,8 @@ Merge duplicates (same defect, same place, same reason). A mistake repeated in
 several places is one finding that names the others.
 
 ## 3. Second look (every level)
-The first list stays as it is. Now walk the diff again, **hunks no finding
+The first list stays as it is. First, does the diff do everything `Task:`
+says? A missing part is an `important` finding. Then walk the diff again, **hunks no finding
 touches first**, skipping lockfiles, generated and vendored files. At each
 hunk, answer before moving on, opening whatever code the answer lives in:
 - Who calls this, or reads what it writes — does each still work?

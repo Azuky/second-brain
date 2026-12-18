@@ -34,9 +34,6 @@ is what the orchestrator reads at dispatch time.
 | `test-driven-development` | The brief asks for tests-first workflow | any |
 | <add yours> | <one line: the trigger, not the description> | <where it applies> |
 
-Rows marked "inside `/second-brain:gate`" are run by the gate's reviewer
-subagents — never name them in an implementer or tester brief.
-
 ## Curation rules
 
 1. **Add on first real use.** A skill enters the registry the first time it

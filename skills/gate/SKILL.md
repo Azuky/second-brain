@@ -11,11 +11,12 @@ have one.
 
 ## 0. Arguments
 
-The only argument is `--code-review-model sonnet|opus`: it overrides the model
+The only flag is `--code-review-model sonnet|opus`: it overrides the model
 the gate picks for `second-brain:reviewer-code` (§4), for this run only. No
-argument → the gate picks. Any other value or flag → reply
+flag → the gate picks. Any other value for it, or any other `--` flag → reply
 `usage: /second-brain:gate [--code-review-model sonnet|opus]` and stop before
-running anything.
+running anything. Plain words (e.g. "with screens", a base ref) are the
+user's request, not an error.
 
 ## 1. Classify the diff
 
@@ -113,6 +114,9 @@ The main session triages every finding from every report:
 - Only **confirmed** findings (reproducible failure scenario, or a checklist
   rule verifiably violated) become fixes. Plausible-but-unverified ones, and
   reviewers' Notes, are listed in the verdict as notes, not acted on.
+- `pre_existing` and `nit` findings go to the verdict notes too, even when
+  confirmed: they don't block (as in the reviewer's own verdict) unless the
+  human asks for them to be fixed.
 - A finding that implies a design decision goes to the human.
 
 ## 6. Fix cycle
