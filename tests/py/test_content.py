@@ -180,7 +180,8 @@ class TestAgents(unittest.TestCase):
         for s in ("/code-review", "git diff origin/HEAD"):
             self.assertNotIn(s, text)
         for s in ("`low`", "`medium`", "`high`", "`xhigh`", "second look", "important", "pre_existing",
-                  "nit", "Previous findings", "COVERAGE: code — ", "everything `Task:`"):
+                  "nit", "Previous findings", "COVERAGE: code — ", "everything `Task:`",
+                  "every file type and the deleted lines included", "open every changed"):
             self.assertIn(s, text)
 
 
@@ -204,7 +205,7 @@ class TestGate(unittest.TestCase):
     def test_gate_code_review_model(self):
         self.assertIn("argument-hint: [--code-review-model sonnet|opus]", frontmatter(self.g))
         for s in ("--code-review-model", "Effort: <low|medium|high|xhigh>", "`model`", "`effort`",
-                  "usage", "(unfiltered)", "picked", "`pre_existing` and `nit` findings go to the verdict notes",
+                  "usage", "(unfiltered)", "picked", "**opus** from `medium` up", "`pre_existing` and `nit` findings go to the verdict notes",
                   "Plain words"):
             self.assertIn(s, self.g)
         for s in ("built-in command failed", "built-in commands review"):
