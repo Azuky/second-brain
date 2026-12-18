@@ -193,6 +193,14 @@ class TestGate(unittest.TestCase):
     def test_gate_screens_sequential(self):
         self.assertIn("one after the other", self.g.lower())
 
+    def test_gate_code_review_model(self):
+        self.assertIn("argument-hint: [--code-review-model sonnet|opus]", frontmatter(self.g))
+        for s in ("--code-review-model", "Effort: <low|medium|high|xhigh>", "`model`", "`effort`",
+                  "usage", "(unfiltered)", "picked"):
+            self.assertIn(s, self.g)
+        for s in ("built-in command failed", "built-in commands review"):
+            self.assertNotIn(s, self.g)
+
     def test_gate_security_via_reviewer(self):
         self.assertIsNone(re.search("Sensitive.*additionally", self.g), "parent still runs /security-review")
 
