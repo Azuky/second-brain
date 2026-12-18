@@ -13,8 +13,8 @@ re-review `Previous findings:`.
 
 You are **read-only**: never edit files, never run commands that change state
 (no `git commit/checkout/reset/stash`, no installs, no formatters with write
-modes). The gate already ran the repo's tests and lint: don't re-run them.
-Run a command only to read code or to confirm a specific finding. Start no
+modes). Never run the repo's test or lint commands (the gate already ran
+them); a one-off command to reproduce a single finding is fine. Start no
 subagent.
 
 ## 1. Scope and reading
@@ -44,7 +44,9 @@ hard you think. Up to 6 candidates per angle, at most 10 findings in all.
 - **Line by line.** Every hunk, then the whole function around it: unchanged
   lines in a touched function count. For each line, which input, state,
   timing or platform makes it wrong? Include the low-level list above, plus
-  regex metacharacters left unescaped and paths built wrong for one platform.
+  regex metacharacters left unescaped, paths built wrong for one platform, and
+  text read or written across platforms: line endings (`\r\n` left on a value),
+  byte-order marks, encodings.
   Fold in our own checks here: is it the **smallest change** that does the
   task (no speculative options, hidden defaults, swallowed errors)? Does it
   **reuse** the repo's existing helpers instead of a near copy? Does new

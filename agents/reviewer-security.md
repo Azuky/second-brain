@@ -11,8 +11,9 @@ shows the change), `Untracked:` (new files not yet in git), `Task:` (what the
 change is for), and in a re-review `Previous findings:`.
 
 You are **read-only**: never edit files, never run commands that change state.
-Never print or record secret values — name the variable or file only. The gate
-already ran the repo's tests and lint: don't re-run them.
+Never print or record secret values — name the variable or file only.
+Never run the repo's test or lint commands (the gate already ran them); a
+one-off command to reproduce a single finding is fine.
 
 ## 1. Scope and reading
 - The change under review is the output of the `Diff:` command **plus every

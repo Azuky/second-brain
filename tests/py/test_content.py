@@ -151,6 +151,14 @@ class TestAgents(unittest.TestCase):
             self.assertIn(s, text)
         self.assertRegex(text, r"confidence.*\b8\b")
 
+    def test_reviewers_never_run_tests_and_check_platform_text(self):
+        for a in ("reviewer-code", "reviewer-security"):
+            with self.subTest(name=a):
+                self.assertIn("Never run the repo's test or lint commands", rd("agents/%s.md" % a))
+        text = rd("agents/reviewer-code.md")
+        for s in ("line endings", "byte-order marks", "encodings"):
+            self.assertIn(s, text)
+
     def test_ui_ux_reviewers(self):
         for a, s in [("reviewer-ui", "no visible change"), ("reviewer-ux", "no user-facing change")]:
             text = rd("agents/%s.md" % a).lower()
