@@ -141,17 +141,15 @@ class TestAgents(unittest.TestCase):
                 for s in ("VERDICT: PASS", "COVERAGE:", "# REVIEW BRIEF"):
                     self.assertIn(s, text, "%s: missing '%s'" % (a, s))
 
-    def test_code_and_security_reviewers_run_builtin(self):
-        for a, c in [("reviewer-security", "/security-review")]:
-            text = rd("agents/%s.md" % a)
-            with self.subTest(name=a):
-                tools = [l for l in text.split("\n") if l.startswith("tools:")]
-                for t in ("Skill", "Agent"):
-                    self.assertTrue(any(re.search(r"(^|[ ,:])%s([ ,]|$)" % t, l) for l in tools),
-                                    "%s: tool %s missing" % (a, t))
-                self.assertIn(c, text, "%s: does not run %s" % (a, c))
-                self.assertTrue(re.search(r"fails?.*(own checks|COVERAGE)|COVERAGE.*fail", text, re.I | re.M),
-                                "%s: no built-in failure rule" % a)
+    def test_reviewer_security_own_steps(self):
+        text = rd("agents/reviewer-security.md")
+        self.assertIn("tools: Read, Grep, Glob, Bash, Agent", frontmatter(text))
+        for s in ("/security-review", "git diff origin/HEAD"):
+            self.assertNotIn(s, text)
+        for s in ("general-purpose", "sonnet", "(unfiltered)", "retried once", "at most 10",
+                  "Previous findings", "COVERAGE: code + filter"):
+            self.assertIn(s, text)
+        self.assertRegex(text, r"confidence.*\b8\b")
 
     def test_ui_ux_reviewers(self):
         for a, s in [("reviewer-ui", "no visible change"), ("reviewer-ux", "no user-facing change")]:
