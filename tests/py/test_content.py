@@ -206,6 +206,10 @@ class TestGate(unittest.TestCase):
 
 
 class TestMethodDocs(unittest.TestCase):
+    def test_docs_no_builtin_in_gate(self):
+        self.assertNotIn("run the native `/code-review`", rd("method/MULTI-AGENT.md"))
+        self.assertNotIn("run by `second-brain:reviewer-", rd("method/SKILLS-REGISTRY.md"))
+
     def test_method_docs_nonempty(self):
         names = ("BRAIN CLAUDE-LOCAL.template CONTEXT.template GRAPHIFY METRICS MODEL-ROUTING MULTI-AGENT "
                  "PROJECT-BRIEF.template README REVIEW-CHECKLIST.template SKILLS-REGISTRY TASK-BRIEF.template").split()

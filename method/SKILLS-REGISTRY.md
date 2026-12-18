@@ -27,8 +27,8 @@ is what the orchestrator reads at dispatch time.
 | Skill | Use it when | Stacks / tasks |
 |---|---|---|
 | `verify` | The change has a runtime surface and must be exercised end-to-end, not just tested | any |
-| `code-review` | Reviewing a diff for correctness + practices + efficiency (run by `second-brain:reviewer-code` inside `/second-brain:gate`) | any |
-| `security-review` | The diff touches auth, input handling, crypto, deps or network (run by `second-brain:reviewer-security` inside `/second-brain:gate`) | any |
+| `code-review` | Reviewing a diff for correctness + practices + efficiency | any |
+| `security-review` | The diff touches auth, input handling, crypto, deps or network | any |
 | `dataviz` | The task produces a chart, dashboard or data visualization | frontend, notebooks, reports |
 | `frontend-design` | Building UI that must look intentional, not default | web frontend |
 | `test-driven-development` | The brief asks for tests-first workflow | any |
