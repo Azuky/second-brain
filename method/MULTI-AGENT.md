@@ -77,7 +77,7 @@ integrated and aren't maintained:
 | Role | Covered by | Notes |
 |---|---|---|
 | Search, read, summarize, verify state | **Explore** (native subagent, read-only) | Optimized for sweeps: reads excerpts, not whole files. Inherits the parent model unless `model` is passed: quick → `haiku`, medium → `sonnet`, very thorough → `opus`. Open-ended searches are delegated to it (rules.md) |
-| Review a diff before commit | **`/second-brain:gate`** → `second-brain:reviewer-*` | The gate picks code/security/UI/UX reviewers by the diff; code and security run the native `/code-review` / `/security-review` inside |
+| Review a diff before commit | **`/second-brain:gate`** → `second-brain:reviewer-*` | The gate picks code/security/UI/UX reviewers by the diff; code and security run their own review steps (no built-in skill); security filters each finding through its own subagent |
 
 The work ones are defined **once at the personal level** in
 the plugin's `agents/<name>.md` (`second-brain:<name>`) — available in all your projects without adding
@@ -87,8 +87,8 @@ anything to the team's repos:
 |---|---|---|---|
 | `implementer` | Implement per brief, in **any stack** (it detects it) | Implementer (Sonnet) | Read, Edit, Write, Bash, Glob, Grep |
 | `tester` | Write and run the brief's tests, in **any framework** | Implementer (Sonnet) | Read, Edit, Write, Bash, Glob, Grep |
-| `reviewer-code` | Gate: `/code-review` + correctness, simplicity, reuse, conventions, tests | Sonnet | Read, Grep, Glob, Bash, Skill, Agent (read-only) |
-| `reviewer-security` | Gate: `/security-review` + access control, input, data exposure, secrets, deps | Opus | Read, Grep, Glob, Bash, Skill, Agent (read-only) |
+| `reviewer-code` | Gate: review steps by effort (`low`/`medium`/`high`/`xhigh`) + second look: correctness, removed behavior, callers, conventions, simplicity, reuse, tests | Sonnet or Opus, picked by the gate (`--code-review-model` overrides) | Read, Grep, Glob, Bash (read-only) |
+| `reviewer-security` | Gate: injection, access control, secrets, data exposure, XSS, deps; one Sonnet filter subagent per finding, drops confidence < 8 | Opus | Read, Grep, Glob, Bash, Agent (read-only) |
 | `reviewer-ui` | Gate: design tokens, consistency, overflow, contrast; screens optional | Sonnet | Read, Grep, Glob, Bash, Chrome DevTools (read-only) |
 | `reviewer-ux` | Gate: flows, states, roles, copy, accessibility; screens optional | Sonnet | Read, Grep, Glob, Bash, Chrome DevTools (read-only) |
 

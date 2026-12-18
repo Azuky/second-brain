@@ -1,12 +1,22 @@
 ---
 name: gate
 description: Use before committing code destined for a commit/MR — tests/lint, then code/security/UI/UX reviewer subagents chosen by the diff, triage, fix cycle, READY/NOT-READY verdict
+argument-hint: [--code-review-model sonnet|opus]
 ---
 
 Run the method's quality gate on the current working diff, BEFORE committing,
 in the repo under work. Skip entirely (and say so) if the diff has no runtime
 surface (docs, comments, method notes). Copy-only and CSS-only changes **do**
 have one.
+
+## 0. Arguments
+
+The only flag is `--code-review-model sonnet|opus`: it overrides the model
+the gate picks for `second-brain:reviewer-code` (§4), for this run only. No
+flag → the gate picks. Any other value for it, or any other `--` flag → reply
+`usage: /second-brain:gate [--code-review-model sonnet|opus]` and stop before
+running anything. Plain words (e.g. "with screens", a base ref) are the
+user's request, not an error.
 
 ## 1. Classify the diff
 
@@ -55,9 +65,18 @@ They run in parallel, except in screens mode: then the UI and UX reviewers
 run **one after the other** (UI, then UX), because resizing to phone width
 resizes the window their tabs share.
 
-The gate runs from `Repo:`: the built-in commands review the working
-directory's diff. `git diff` doesn't show new untracked files, so the brief
-lists them under `Untracked:`.
+The reviewers review exactly what the brief names: the `Diff:` command's
+output plus the `Untracked:` files (`git diff` doesn't show new untracked
+files, so the brief lists them).
+
+**Code reviewer model and effort** — pick both from the diff and pass them as
+the Agent call's `model` and `effort` (the brief's `Effort:` says the same):
+- `model`: **opus** when the diff is Sensitive or large (more than ~400
+  changed lines or ~12 files), otherwise **sonnet**. `--code-review-model`
+  (§0) replaces this pick.
+- `effort`: `low` for a tiny or routine diff; `medium`, then `high` as size
+  and risk grow; `xhigh` for a large or Sensitive diff. Never `max` or `ultra`.
+- The security reviewer keeps its own model (opus); UI and UX keep theirs.
 
 Each gets a brief that starts with `# REVIEW BRIEF` (never `# TASK BRIEF`):
 
@@ -68,16 +87,17 @@ Base: <base ref>
 Diff: <command that shows the change, e.g. git diff <base>>
 Untracked: <output of git ls-files --others --exclude-standard, or "none">
 Task: <one or two lines: what the change is for>
-Effort: <low|medium|high>          (code only: scale with the diff; never max/ultra)
+Effort: <low|medium|high|xhigh>    (code only: as picked above)
 Screens: off | on <URL>            (ui/ux only)
 Previous findings: <list>          (re-review only)
 ```
 
 A reviewer that errors or replies without a `VERDICT:` line is retried once;
 if it fails again → `GATE: NOT-READY — <reviewer> did not complete`, and it
-goes to the human. A missing review never counts as PASS. A report whose
-`COVERAGE:` says the built-in command failed counts as completed; name the
-gap in the verdict notes.
+goes to the human. A missing review never counts as PASS. A security report
+with `(unfiltered)` findings (its filter subagent gave no score) counts as
+completed: triage those findings like any other and name them in the verdict
+notes.
 
 Meanwhile, in the main session:
 - **Perf-relevant**: an optimization pass ONLY with evidence — measure
@@ -94,6 +114,9 @@ The main session triages every finding from every report:
 - Only **confirmed** findings (reproducible failure scenario, or a checklist
   rule verifiably violated) become fixes. Plausible-but-unverified ones, and
   reviewers' Notes, are listed in the verdict as notes, not acted on.
+- `pre_existing` and `nit` findings go to the verdict notes too, even when
+  confirmed: they don't block (as in the reviewer's own verdict) unless the
+  human asks for them to be fixed.
 - A finding that implies a design decision goes to the human.
 
 ## 6. Fix cycle
@@ -110,6 +133,9 @@ the diagnosis goes up to the human.
 GATE: READY            — reviewers run, no confirmed findings open
 GATE: NOT-READY — <n> confirmed finding(s) open: <one line each>
 ```
+
+Above the verdict line, the verdict notes start with
+`Code reviewer: <model>, <effort> (picked | --code-review-model)`.
 
 Only **READY** enables the commit. NOT-READY at the cycle cap → present the
 open findings to the human and stop; never "READY with caveats".

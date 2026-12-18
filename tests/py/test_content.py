@@ -141,17 +141,23 @@ class TestAgents(unittest.TestCase):
                 for s in ("VERDICT: PASS", "COVERAGE:", "# REVIEW BRIEF"):
                     self.assertIn(s, text, "%s: missing '%s'" % (a, s))
 
-    def test_code_and_security_reviewers_run_builtin(self):
-        for a, c in [("reviewer-code", "/code-review"), ("reviewer-security", "/security-review")]:
-            text = rd("agents/%s.md" % a)
+    def test_reviewer_security_own_steps(self):
+        text = rd("agents/reviewer-security.md")
+        self.assertIn("tools: Read, Grep, Glob, Bash, Agent", frontmatter(text))
+        for s in ("/security-review", "git diff origin/HEAD"):
+            self.assertNotIn(s, text)
+        for s in ("general-purpose", "sonnet", "(unfiltered)", "retried once", "at most 10",
+                  "Previous findings", "COVERAGE: code + filter"):
+            self.assertIn(s, text)
+        self.assertRegex(text, r"confidence.*\b8\b")
+
+    def test_reviewers_never_run_tests_and_check_platform_text(self):
+        for a in ("reviewer-code", "reviewer-security"):
             with self.subTest(name=a):
-                tools = [l for l in text.split("\n") if l.startswith("tools:")]
-                for t in ("Skill", "Agent"):
-                    self.assertTrue(any(re.search(r"(^|[ ,:])%s([ ,]|$)" % t, l) for l in tools),
-                                    "%s: tool %s missing" % (a, t))
-                self.assertIn(c, text, "%s: does not run %s" % (a, c))
-                self.assertTrue(re.search(r"fails?.*(own checks|COVERAGE)|COVERAGE.*fail", text, re.I | re.M),
-                                "%s: no built-in failure rule" % a)
+                self.assertIn("Never run the repo's test or lint commands", rd("agents/%s.md" % a))
+        text = rd("agents/reviewer-code.md")
+        for s in ("line endings", "byte-order marks", "encodings"):
+            self.assertIn(s, text)
 
     def test_ui_ux_reviewers(self):
         for a, s in [("reviewer-ui", "no visible change"), ("reviewer-ux", "no user-facing change")]:
@@ -168,10 +174,14 @@ class TestAgents(unittest.TestCase):
             with self.subTest(name="%s: targets its own pageId" % a):
                 self.assertIn("pageId", rd("agents/%s.md" % a))
 
-    def test_reviewer_code_rules(self):
+    def test_reviewer_code_own_steps(self):
         text = rd("agents/reviewer-code.md")
-        self.assertNotIn("<Effort> <Repo>", text, "passes repo path to /code-review")
-        self.assertTrue(re.search("max|ultra", text) and "--fix" in text, "max/ultra/--fix rule missing")
+        self.assertIn("tools: Read, Grep, Glob, Bash", frontmatter(text))
+        for s in ("/code-review", "git diff origin/HEAD"):
+            self.assertNotIn(s, text)
+        for s in ("`low`", "`medium`", "`high`", "`xhigh`", "second look", "important", "pre_existing",
+                  "nit", "Previous findings", "COVERAGE: code — ", "everything `Task:`"):
+            self.assertIn(s, text)
 
 
 class TestGate(unittest.TestCase):
@@ -191,11 +201,24 @@ class TestGate(unittest.TestCase):
     def test_gate_screens_sequential(self):
         self.assertIn("one after the other", self.g.lower())
 
+    def test_gate_code_review_model(self):
+        self.assertIn("argument-hint: [--code-review-model sonnet|opus]", frontmatter(self.g))
+        for s in ("--code-review-model", "Effort: <low|medium|high|xhigh>", "`model`", "`effort`",
+                  "usage", "(unfiltered)", "picked", "`pre_existing` and `nit` findings go to the verdict notes",
+                  "Plain words"):
+            self.assertIn(s, self.g)
+        for s in ("built-in command failed", "built-in commands review"):
+            self.assertNotIn(s, self.g)
+
     def test_gate_security_via_reviewer(self):
         self.assertIsNone(re.search("Sensitive.*additionally", self.g), "parent still runs /security-review")
 
 
 class TestMethodDocs(unittest.TestCase):
+    def test_docs_no_builtin_in_gate(self):
+        self.assertNotIn("run the native `/code-review`", rd("method/MULTI-AGENT.md"))
+        self.assertNotIn("run by `second-brain:reviewer-", rd("method/SKILLS-REGISTRY.md"))
+
     def test_method_docs_nonempty(self):
         names = ("BRAIN CLAUDE-LOCAL.template CONTEXT.template GRAPHIFY METRICS MODEL-ROUTING MULTI-AGENT "
                  "PROJECT-BRIEF.template README REVIEW-CHECKLIST.template SKILLS-REGISTRY TASK-BRIEF.template").split()
