@@ -49,7 +49,7 @@ The built-in Explore subagent inherits the parent session's model unless a
 | Plan / design architecture | Reasoner | An error here costs more than the tokens saved |
 | Debugging of a non-obvious cause | Reasoner | Requires hypotheses and sustained reasoning |
 | Code review of a diff | Reasoner | Catching the subtle stuff is exactly the point |
-| Gate reviewers (`second-brain:reviewer-*`) | code/ui/ux Sonnet · security Opus | Fixed in each agent file; security on Opus because a miss costs most; the main session (Reasoner) triages |
+| Gate reviewers (`second-brain:reviewer-*`) | code: Sonnet at `low` effort, Opus from `medium` up (picked by the gate) · ui/ux Sonnet · security Opus | ui/ux/security fixed in each agent file; security on Opus because a miss costs most; the main session (Reasoner) triages |
 | Design decisions / trade-offs | Reasoner | And always with the human present in the decision |
 
 ## Escalation (never downgrade)

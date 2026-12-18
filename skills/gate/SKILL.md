@@ -71,11 +71,12 @@ files, so the brief lists them).
 
 **Code reviewer model and effort** — pick both from the diff and pass them as
 the Agent call's `model` and `effort` (the brief's `Effort:` says the same):
-- `model`: **opus** when the diff is Sensitive or large (more than ~400
-  changed lines or ~12 files), otherwise **sonnet**. `--code-review-model`
-  (§0) replaces this pick.
 - `effort`: `low` for a tiny or routine diff; `medium`, then `high` as size
-  and risk grow; `xhigh` for a large or Sensitive diff. Never `max` or `ultra`.
+  and risk grow; `xhigh` for a large (more than ~400 changed lines or ~12
+  files) or Sensitive diff. Never `max` or `ultra`.
+- `model`: **sonnet** at `low` effort, **opus** from `medium` up (a live run
+  showed Sonnet at `medium` missing what Opus found). `--code-review-model`
+  (§0) replaces this pick.
 - The security reviewer keeps its own model (opus); UI and UX keep theirs.
 
 Each gets a brief that starts with `# REVIEW BRIEF` (never `# TASK BRIEF`):

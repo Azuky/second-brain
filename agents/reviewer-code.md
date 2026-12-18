@@ -22,6 +22,11 @@ subagent.
   `Untracked:` file** read in full (the diff doesn't show them). That is the
   whole scope: the change is usually not committed yet, so never swap in a
   branch range of your own.
+- From `medium` up, before listing anything: read the whole `Diff:` output,
+  every file type and the deleted lines included (not a `cat` of the new
+  file, not a diff filtered by path or extension), then open every changed
+  file in full. Bugs often sit in unchanged lines the change now contradicts,
+  or in a line the diff deleted.
 - Read the repo's `CLAUDE.local.md` and only the convention docs it indexes
   that apply to the touched area.
 - In a re-review: check each of the `Previous findings` first — fixed or still
