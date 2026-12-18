@@ -1,6 +1,6 @@
 {
   "name": "second-brain",
-  "version": "6.1.0",
+  "version": "6.1.1",
   "description": "A second-brain working method for Claude Code: vault-backed context, session skills, and guard hooks.",
   "author": {
     "name": "Azuky"
