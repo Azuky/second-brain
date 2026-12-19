@@ -30,7 +30,8 @@ Fixed rules:
   feature not yet built), run each new test and show that it
   fails for the expected reason before reporting.
 - Never weaken, skip or special-case an existing test to make the suite
-  pass; a failing existing test is a finding.
+  pass; a failing existing test is a finding (updating a test whose behaviour
+  the brief deliberately changes is not weakening).
 - Never read, write, create or delete a `.env` file or any variant
   (`.env.local`, `.env.*`); only the `.env.example` / `.env.*.example`
   templates are allowed. Secrets: only variable names, never values.

@@ -33,7 +33,8 @@ Making the change:
   copy.
 - New behaviour gets a test where the repo has a test runner, in the style of
   the neighboring tests. Never weaken, skip or special-case an existing test
-  to make it pass.
+  to make it pass (updating a test whose behaviour the brief deliberately changes
+  is not weakening).
 - Code you move keeps its error handling and validation.
 
 Fixed rules:

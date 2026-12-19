@@ -186,7 +186,7 @@ class TestAgents(unittest.TestCase):
 
     def test_workers_current_standards(self):
         both = ("## Safe commands", "Code graph (Graphify)", "`.env.example`", "make clean",
-                "Never weaken, skip or special-case")
+                "Never weaken, skip or special-case", "the brief deliberately changes")
         only = {"implementer": ("in full", "callers", "Smallest change", "Reuse the repo's",
                                 "keeps its error handling"),
                 "tester": ("fails for the expected reason", "relevant to the task")}
