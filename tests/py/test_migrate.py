@@ -3,8 +3,10 @@
 Fixtures are materialized from tests/fixtures/sbm-install (a frozen capture of a real
 `sbm install --yes`) into a sandbox; the real ~/.claude and vault are never touched.
 """
+import contextlib
 import filecmp
 import hashlib
+import io
 import json
 import os
 import re
@@ -202,6 +204,71 @@ class MigrateTest(SandboxTest):
         self.assertIn(other, out)
         self.assertEqual(before, tree_sum(self.base), "mismatch wrote files")
         self.assertFalse(os.path.exists(self.bk))
+
+    def write_bom(self, path, obj):
+        with open(path, "w", encoding="utf-8-sig", newline="\n") as f:
+            f.write(json.dumps(obj, indent=2) + "\n")
+
+    @unittest.skipIf(os.name == "nt" or os.geteuid() == 0, "chmod 000 does not block reads here")
+    def test_unexpected_oserror_exits_7(self):
+        self.make_fx("t10")
+        locked = self.removable()[0]
+        os.chmod(locked, 0)
+        self.addCleanup(os.chmod, locked, 0o644)
+        rc, out = self.mig("--claude-home", self.ch, "--vault", self.v, "--plan")
+        self.assertEqual(rc, 7, out)
+        self.assertIn("error:", out)
+        self.assertNotIn("Traceback", out)
+
+    def test_bom_settings_and_config(self):
+        self.make_fx("t11")
+        sp = os.path.join(self.ch, "settings.json")
+        self.write_bom(sp, load(sp))
+        rc, out = self.mig("--claude-home", self.ch, "--vault", self.v, "--plan")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("SETTINGS: remove 6 hook entries", out.splitlines())
+        cp = os.path.join(self.ch, ".second-brain", "config.json")
+        cfg = load(cp)
+        cfg["vault"] = os.path.join(self.base, "elsewhere")
+        self.write_bom(cp, cfg)
+        rc, out = self.mig("--claude-home", self.ch, "--vault", self.v, "--plan")
+        self.assertEqual(rc, 5, "BOM config.json vault read: " + out)
+
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
+    def test_symlinked_sbm_dir(self):
+        self.make_fx("t12")
+        link = os.path.join(self.ch, ".second-brain")
+        real = os.path.join(self.base, "real-sbm")
+        shutil.move(link, real)
+        os.symlink(real, link)
+        rc, out = self.mig("--claude-home", self.ch, "--vault", self.v, "--apply", "--backup-dir", self.bk)
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.lexists(link), "symlink left")
+        self.assertTrue(os.path.isfile(os.path.join(real, "manifest.json")), "link target touched")
+        self.assertTrue(os.path.isfile(os.path.join(backed_up(self.bk, link), "manifest.json")), "no backup")
+
+    @unittest.skipUnless(os.name == "nt", "drive letters are Windows-only")
+    def test_vault_mismatch_drive_case(self):
+        self.make_fx("t13")
+        cp = os.path.join(self.ch, ".second-brain", "config.json")
+        cfg = load(cp)
+        cfg["vault"] = self.v[0].swapcase() + self.v[1:]
+        dump(cp, cfg)
+        rc, out = self.mig("--claude-home", self.ch, "--vault", self.v, "--plan")
+        self.assertEqual(rc, 0, out)
+
+    def test_settings_untouched_when_dump_fails(self):
+        from unittest import mock
+        from second_brain import migrate_sbm
+        self.make_fx("t14")
+        sp = os.path.join(self.ch, "settings.json")
+        before = read(sp)
+        argv = ["--claude-home", self.ch, "--vault", self.v, "--apply", "--backup-dir", self.bk]
+        with mock.patch.object(migrate_sbm.json, "dumps", side_effect=ValueError("boom")), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc = migrate_sbm.main(argv)
+        self.assertEqual(rc, 7)
+        self.assertEqual(before, read(sp), "settings.json truncated")
 
     def test_no_python(self):
         self.make_fx("t6")

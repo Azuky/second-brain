@@ -47,7 +47,7 @@ def sha_file(path):
 
 
 def load_json(path):
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:  # -sig: Windows editors may add a BOM
         return json.load(f)
 
 
@@ -219,7 +219,7 @@ def run(argv):
             cfg_vault = None
         if cfg_vault and isinstance(cfg_vault, str):
             cfg_n = common.absolute_path(cfg_vault)
-            if cfg_n != vault:
+            if os.path.normcase(cfg_n) != os.path.normcase(vault):
                 sys.stderr.write("vault mismatch: sbm used %s but --vault is %s\n" % (cfg_n, vault))
                 die(5, 'Set "Vault folder" to %s and run /second-brain:setup again.' % cfg_n)
 
@@ -318,9 +318,10 @@ def run(argv):
     if not settings_bad and settings_n > 0:
         backup_file(backup, settings_path)
         try:
-            new = strip_sbm_hooks(load_json(settings_path))
+            text = json.dumps(strip_sbm_hooks(load_json(settings_path)), ensure_ascii=False, indent=2) + "\n"
+            # in place, not via rename: settings.json may itself be a symlink
             with open(settings_path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(json.dumps(new, ensure_ascii=False, indent=2) + "\n")
+                f.write(text)
         except Exception:
             fail_write(settings_path)
 
@@ -345,7 +346,10 @@ def run(argv):
     except (OSError, shutil.Error):
         fail_write(dest)
     try:
-        shutil.rmtree(sbm_dir)
+        if os.path.islink(sbm_dir):  # remove the link only; its target is outside claude-home
+            os.remove(sbm_dir)
+        else:
+            shutil.rmtree(sbm_dir)
     except OSError:
         fail_write(sbm_dir)
 
@@ -358,3 +362,6 @@ def main(argv):
         return run(argv)
     except Exit as e:
         return e.code
+    except Exception as e:  # never exit 1: setup reads 1 as "nothing to migrate" and loops
+        sys.stderr.write("error: %s\n" % e)
+        return 7
