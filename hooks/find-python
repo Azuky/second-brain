@@ -34,6 +34,7 @@ _sb_find_python() {
   done
   if command -v py >/dev/null 2>&1; then
     c="$(py -3 -c 'import sys; print(sys.executable)' 2>/dev/null </dev/null)" || c=""
+    c="${c%$'\r'}"  # py.exe ends the line with CRLF; $(...) strips only the LF
     if _sb_py_ok "$c"; then SB_PY="$c"; return 0; fi
   fi
   for c in /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3 \

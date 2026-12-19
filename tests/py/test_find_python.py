@@ -68,6 +68,17 @@ class TestFindPython(SandboxTest):
         fake(os.path.join(p2, "python3"), 0)
         self.assertEqual(self.run_find(PATH=p2), "0|%s|%s" % (os.path.join(p2, "python3"), os.path.normpath(REPO)))
 
+    @unittest.skipIf(os.name == "nt", "fake launcher needs the exec bit")
+    def test_py_launcher_crlf(self):
+        # Windows py.exe prints sys.executable with a CRLF; the CR must not end up in the path.
+        pybin = os.path.join(self.box, "pybin")
+        os.makedirs(pybin)
+        py = os.path.join(self.bin, "py312")
+        write(os.path.join(pybin, "py"), "#!/bin/sh\nprintf '%%s\\r\\n' '%s'\n" % py)
+        os.chmod(os.path.join(pybin, "py"), 0o755)
+        out = self.run_find(PATH=pybin, LOCALAPPDATA=os.path.join(self.box, "none"))
+        self.assertEqual(out, "0|%s|%s" % (py, os.path.normpath(REPO)))
+
     def test_windowsapps_alias_skipped(self):
         out = self.run_find(PATH=self.wa, LOCALAPPDATA=os.path.join(self.box, "none"))
         self.assertNotIn("WindowsApps", out)
