@@ -148,7 +148,8 @@ def main(argv):
 
     malformed, allitems, projects = 0, [], {}
     for f in files:
-        proj = os.path.basename(os.path.dirname(os.path.dirname(f)))
+        # path under projects/ (a/x, b/x), not the folder name: two "x" folders must not merge
+        proj = os.path.relpath(os.path.dirname(os.path.dirname(f)), os.path.join(vault, "projects"))
         items = projects[proj] = []
         with open(f, encoding="utf-8", errors="replace") as fh:
             for line in fh.read().split("\n"):

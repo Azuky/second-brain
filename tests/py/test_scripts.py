@@ -1,4 +1,5 @@
 """Port of tests/test-scripts.sh: hooks/metrics-event and method/scripts/*."""
+import calendar
 import json
 import os
 import re
@@ -172,6 +173,28 @@ class ScriptsTest(SandboxTest):
         self.assertEqual(pm("metrics-plan-windows.jsonl"), '{"total_min":30,"plan_min":12,"exec_min":18}')
         self.assertEqual(pm("metrics-plan-legacy.jsonl"), '{"total_min":30,"plan_min":7,"exec_min":23}')
         self.assertEqual(pm("metrics-design-only.jsonl"), '{"total_min":30,"plan_min":null,"exec_min":30}')
+
+    def test_collect_stop_without_epoch(self):
+        sid = "metrics-plan-file"
+        e = calendar.timegm((2026, 11, 26, 10, 0, 0))  # the transcript's first timestamp
+        ev = os.path.join(self.box, "events.jsonl")
+        write(ev, "".join(json.dumps(x) + "\n" for x in (
+            {"session_id": sid, "event": "session-start", "epoch": e},
+            {"session_id": sid, "event": "stop", "epoch": e + 3600},
+            {"session_id": sid, "event": "stop"})))
+        out = self.sh(COLLECT, os.path.join(FIXTURES, "transcripts", sid + ".jsonl"), ev).out
+        self.assertIn('"total_min":60', out, "a stop event without epoch nulled the duration")
+
+    def test_brain_metrics_same_name_projects(self):
+        v = os.path.join(self.box, "dup vault")
+        for parent in ("a", "b"):
+            write(os.path.join(v, "projects", parent, "x", "metrics", "metrics.jsonl"),
+                  '{"date":"2026-12-01","type":"fix","duration":{"total_min":7},"tokens":{"in":10,"out":5}}\n')
+        r = self.sh(METRICS, v)
+        self.assertIn("Projects: 2   Tasks: 2", r.both)
+        self.assertEqual(r.both.count("── Project:"), 2, r.both)
+        self.assertIn("- fix: 2 task(s)", r.both, "overall")
+        self.assertEqual(r.both.count("- fix: 1 task(s)"), 2, "one task per project: " + r.both)
 
     def test_no_placeholders(self):
         for d in ("method/scripts", "hooks"):
