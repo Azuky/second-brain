@@ -207,11 +207,12 @@ class Dispatcher(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             lib = os.path.join(d, "lib")
             shutil.copytree(LIB, lib)
-            with open(os.path.join(lib, "second_brain", "check_close.py"), "w") as f:
+            with open(os.path.join(lib, "second_brain", "migrate_sbm.py"), "w") as f:
                 f.write("import nosuchmodule\n")
-            r = subprocess.run([sys.executable, "-I", os.path.join(lib, "sb.py"), "check-close"],
+            r = subprocess.run([sys.executable, "-I", os.path.join(lib, "sb.py"), "migrate-sbm", "--plan"],
                                capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        self.assertNotEqual(r.returncode, 2, r.stderr)
+        # 7 = "could not complete": never 2 (blocks a Stop hook) nor 1 (migrate-sbm "nothing to migrate")
+        self.assertEqual(r.returncode, 7, r.stderr)
         self.assertIn("nosuchmodule", r.stderr)
         self.assertNotIn("usage:", r.stderr)
 

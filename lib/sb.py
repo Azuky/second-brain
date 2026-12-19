@@ -2,6 +2,7 @@
 import importlib
 import os
 import sys
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -23,7 +24,12 @@ def main(argv):
     if mod is None:
         sys.stderr.write("usage: sb.py <%s> [args...]\n" % "|".join(COMMANDS))
         return 2
-    return importlib.import_module("second_brain." + mod).main(argv[1:])
+    try:
+        module = importlib.import_module("second_brain." + mod)
+    except Exception:  # 7 = could not complete; 1 and 2 mean other things to callers
+        traceback.print_exc()
+        return 7
+    return module.main(argv[1:])
 
 
 if __name__ == "__main__":

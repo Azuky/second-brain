@@ -66,6 +66,7 @@ Act on the exit code:
   message names the path). Nothing is reported as done. Tell the user in plain
   words which path failed and suggest checking its permissions or changing
   "Vault folder" in `/config`, then stop.
+- **Any other code** (for example 7): show the output as is and stop.
 
 Finish by reporting the result in plain words: where the vault is, whether it
 was created, adopted or already set up, and any note that appeared.
