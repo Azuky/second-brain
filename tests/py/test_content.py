@@ -184,6 +184,23 @@ class TestAgents(unittest.TestCase):
                   "every file type and the deleted lines included", "open every changed"):
             self.assertIn(s, text)
 
+    def test_workers_current_standards(self):
+        both = ("## Safe commands", "Code graph (Graphify)", "`.env.example`", "make clean",
+                "Never weaken, skip or special-case", "the brief deliberately changes")
+        only = {"implementer": ("in full", "callers", "Smallest change", "Reuse the repo's",
+                                "keeps its error handling"),
+                "tester": ("fails for the expected reason", "relevant to the task")}
+        for a in ("implementer", "tester"):
+            text = rd("agents/%s.md" % a)
+            for s in both + only[a]:
+                with self.subTest(name="%s: '%s'" % (a, s)):
+                    self.assertIn(s, text)
+
+    def test_multi_agent_no_copy(self):
+        text = rd("method/MULTI-AGENT.md")
+        self.assertNotIn("## Definition example", text)
+        self.assertIn("agents/implementer.md", text)
+
 
 class TestGate(unittest.TestCase):
     def setUp(self):

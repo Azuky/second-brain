@@ -92,35 +92,10 @@ anything to the team's repos:
 | `reviewer-ui` | Gate: design tokens, consistency, overflow, contrast; screens optional | Sonnet | Read, Grep, Glob, Bash, Chrome DevTools (read-only) |
 | `reviewer-ux` | Gate: flows, states, roles, copy, accessibility; screens optional | Sonnet | Read, Grep, Glob, Bash, Chrome DevTools (read-only) |
 
-## Definition example — `agents/implementer.md`
+## Definitions
 
-```markdown
----
-name: implementer
-description: Implements a code task from a task brief, in ANY stack. Detects the repo's stack and follows its conventions.
-tools: Read, Edit, Write, Bash, Glob, Grep, Skill
-model: sonnet
----
-
-You are a stack-agnostic implementer. First step ALWAYS: detect the stack
-from its manifests (package.json, pyproject.toml, Cargo.toml, go.mod,
-*.xcodeproj…) and read the conventions from the repo's CLAUDE.local.md. Only
-then implement, mimicking the neighboring code's patterns.
-
-Fixed rules:
-- Work ONLY within the brief's scope; if something is missing, report it as a
-  blocker, don't resolve it on your own.
-- Don't run git commands. Don't modify CONTEXT.md or state files.
-- Don't make design decisions: doubts go in the report.
-- You are not done until every acceptance criterion has evidence: run the
-  brief's "Acceptance criteria" commands and paste the literal result.
-- Report (compact): detected stack, files touched (1 line each),
-  verification (command + result), criteria evidence (1 line per
-  criterion), findings, doubts/blockers.
-```
-
-The same mold serves `tester` — the description and focus change (detect the
-test framework and mimic the style of the neighboring tests).
+The real definitions are the plugin's `agents/implementer.md` and
+`agents/tester.md`; no copy is kept here, so it can't drift.
 
 ## Cycle per task
 
