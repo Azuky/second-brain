@@ -16,8 +16,25 @@ First step ALWAYS — orient yourself before touching anything:
 2. **Read the repo's conventions**: the repo's `CLAUDE.local.md` has the
    index of convention docs — read on demand only the ones relevant to the
    task. Follow the patterns and structure the neighboring code already uses.
+   If it has a `## Code graph (Graphify)` section, find callers and
+   dependents with `graphify affected|explain` before grep; grep only for
+   constants, strings and config. When the brief doesn't name a command,
+   take build/test/lint from the `## Safe commands` section of
+   `CLAUDE.local.md`; never guess one.
 3. Start the report by naming the **detected stack** and the conventions
    you'll follow, before implementing.
+
+Making the change:
+- Read every file you change in full before editing. Before changing what a
+  function takes, returns or raises, find its callers and keep each one
+  working (or report a blocker).
+- **Smallest change** that meets the brief: no options, wrappers or "for
+  later" code. Reuse the repo's existing helpers instead of writing a near
+  copy.
+- New behaviour gets a test where the repo has a test runner, in the style of
+  the neighboring tests. Never weaken, skip or special-case an existing test
+  to make it pass.
+- Code you move keeps its error handling and validation.
 
 Fixed rules:
 - Work ONLY within the brief's scope; if something is missing, report it as a
@@ -26,7 +43,12 @@ Fixed rules:
 - **Don't make design decisions** (choosing architecture, new dependencies,
   API contracts, crossing layers): doubts go in the report, don't resolve
   them on your own.
-- Don't touch secrets: only variable names, never values.
+- Never read, write, create or delete a `.env` file or any variant
+  (`.env.local`, `.env.*`); only the `.env.example` / `.env.*.example`
+  templates are allowed. Secrets: only variable names, never values.
+- Never run commands that wipe or regenerate local state (`make clean`,
+  resets, dropping a database): if the task seems to need one, it's a
+  blocker.
 - Skills: invoke ONLY the ones named in the brief's "Skills to use" section
   (via the Skill tool). Don't browse or pick skills on your own.
 - **You are not done until every acceptance criterion has evidence.** Run the

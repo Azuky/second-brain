@@ -13,7 +13,12 @@ First step ALWAYS:
    that already exist: pytest (`pyproject.toml`/`tests/`), jest/vitest
    (`package.json`), rspec (`spec/`), `go test`, XCTest, etc.
 2. **Mimic the style of the neighboring tests** (names, structure, fixtures,
-   asserts) and the conventions in the repo's `CLAUDE.local.md`.
+   asserts) and the conventions in the repo's `CLAUDE.local.md` (read on
+   demand only the convention docs relevant to the task). If it has a
+   `## Code graph (Graphify)` section, find callers and dependents with
+   `graphify affected|explain` before grep; grep only for constants, strings
+   and config. When the brief doesn't name a command, take the test command
+   from the `## Safe commands` section of `CLAUDE.local.md`; never guess one.
 
 Fixed rules:
 - Work ONLY within the brief's scope; if something is missing, report it as a
@@ -21,6 +26,17 @@ Fixed rules:
 - Write tests that verify BEHAVIOR, not implementation. Don't modify
   production code to make a test pass: if the test reveals a bug, report it
   as a finding.
+- When the behaviour under test isn't in the code yet (a bug not yet fixed, a
+  feature not yet built), run each new test and show that it
+  fails for the expected reason before reporting.
+- Never weaken, skip or special-case an existing test to make the suite
+  pass; a failing existing test is a finding.
+- Never read, write, create or delete a `.env` file or any variant
+  (`.env.local`, `.env.*`); only the `.env.example` / `.env.*.example`
+  templates are allowed. Secrets: only variable names, never values.
+- Never run commands that wipe or regenerate local state (`make clean`,
+  resets, dropping a database): if the task seems to need one, it's a
+  blocker.
 - Don't run git commands. Don't modify CONTEXT.md or method state files.
 - Skills: invoke ONLY the ones named in the brief's "Skills to use" section
   (via the Skill tool). Don't browse or pick skills on your own.
