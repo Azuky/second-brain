@@ -18,6 +18,10 @@ PLAN_PATH = re.compile(r"[/\\]plans[/\\]")
 FRACTION = re.compile(r"\.[0-9]+Z$")
 
 
+def is_num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
 def toepoch(ts):
     return calendar.timegm(time.strptime(FRACTION.sub("Z", ts), "%Y-%m-%dT%H:%M:%SZ"))
 
@@ -91,10 +95,10 @@ def compute(lines, events, session_id, date, flags):
 
     ev = [e for e in events if isinstance(e, dict) and e.get("session_id") == session_id]
     if ev:
-        ev_start = next((e.get("epoch") for e in ev if e.get("event") == "session-start"), None)
-        stops = [e.get("epoch") for e in ev if e.get("event") == "stop"]
-        start = ev_start
-        end = stops[-1] if stops else ev[-1].get("epoch")
+        timed = [e for e in ev if is_num(e.get("epoch"))]  # an event without epoch must not null the span
+        start = next((e["epoch"] for e in timed if e.get("event") == "session-start"), None)
+        stops = [e["epoch"] for e in timed if e.get("event") == "stop"]
+        end = stops[-1] if stops else (timed[-1]["epoch"] if timed else None)
     else:
         start, end = t_start, t_end
     total_min = jround((end - start) / 60) if start is not None and end is not None else None

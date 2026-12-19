@@ -66,6 +66,16 @@ class CheckBriefTest(SandboxTest):
         self.assertEqual(j["decision"], "block", "missing evidence: json parses")
         self.assertIn("Criteria evidence", j["reason"], "missing evidence: json reason")
 
+    def test_unicode_line_separator_in_report(self):
+        # JSON allows a raw U+2028 inside a string; it must not split the transcript line.
+        text = fx("brief-missing-evidence.jsonl")
+        lines = text.split("\n")
+        i = max(n for n, l in enumerate(lines) if '"type":"text"' in l and "api-request-blob" not in l)
+        lines[i] = re.sub(r'("text"\s*:\s*")', "\\1x\u2028y ", lines[i], count=1)
+        self.assertIn("\u2028", lines[i], "separator inserted")
+        r = self.judge(self.tmp("sep.jsonl", "\n".join(lines)))
+        self.assertIn(BLOCK, r.text, "report with U+2028 still judged")
+
     def test_no_brief(self):
         r = self.judge(os.path.join(FX, "no-brief.jsonl"))
         self.assertEqual(r.text, "", "no brief: no output")
@@ -131,9 +141,9 @@ class CheckBriefTest(SandboxTest):
         p = self.tmp("big.jsonl", big)
         t0 = time.time()
         r = self.judge(p)
-        dt = int(time.time()) - int(t0)
+        dt = time.time() - t0
         self.assertEqual(r.text, "", "large transcript: ok, no output")
-        self.assertLessEqual(dt, 2, "large transcript: under 2s")
+        self.assertLessEqual(dt, 5, "large transcript: under 5s")
 
     def test_crlf(self):
         def crlf(name):

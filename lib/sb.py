@@ -2,6 +2,7 @@
 import importlib
 import os
 import sys
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -20,13 +21,14 @@ COMMANDS = {
 
 def main(argv):
     mod = COMMANDS.get(argv[0]) if argv else None
-    try:
-        module = importlib.import_module("second_brain." + mod) if mod else None
-    except ModuleNotFoundError:  # command not ported yet
-        module = None
-    if module is None:
+    if mod is None:
         sys.stderr.write("usage: sb.py <%s> [args...]\n" % "|".join(COMMANDS))
         return 2
+    try:
+        module = importlib.import_module("second_brain." + mod)
+    except Exception:  # 7 = could not complete; 1 and 2 mean other things to callers
+        traceback.print_exc()
+        return 7
     return module.main(argv[1:])
 
 

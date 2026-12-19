@@ -50,7 +50,7 @@ def project_context_path(cwd: str) -> Optional[str]:
     """Vault CONTEXT.md named in <cwd>/CLAUDE.local.md: backticked paths first, then plain ones."""
     try:
         with open(os.path.join(cwd, "CLAUDE.local.md"), encoding="utf-8", errors="replace") as f:
-            lines = f.read().splitlines()
+            lines = f.read().split("\n")
     except OSError:
         return None
     cands = [m.group(1) for ln in lines for m in _QUOTED.finditer(ln)]
@@ -64,7 +64,7 @@ def project_context_path(cwd: str) -> Optional[str]:
 
 def session_id(data: dict) -> Optional[str]:
     sid = data.get("session_id")
-    if not isinstance(sid, str) or not sid or "/" in sid or "\\" in sid or ".." in sid:
+    if not isinstance(sid, str) or not sid or "/" in sid or "\\" in sid or ":" in sid or ".." in sid:
         return None
     return sid
 
