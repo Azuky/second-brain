@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -173,7 +174,7 @@ class SessionId(unittest.TestCase):
         self.assertEqual(common.session_id({"session_id": "abc-123"}), "abc-123")
 
     def test_rejected(self):
-        for bad in ("", "a/b", "a\\b", "..x", None, 5):
+        for bad in ("", "a/b", "a\\b", "..x", "a:b", None, 5):
             self.assertIsNone(common.session_id({"session_id": bad}), bad)
         self.assertIsNone(common.session_id({}))
 
@@ -200,6 +201,19 @@ class Dispatcher(unittest.TestCase):
             r = self.run_sb(*args)
             self.assertEqual(r.returncode, 2)
             self.assertIn("usage: sb.py", r.stderr)
+
+    def test_broken_module_is_not_usage(self):
+        # A module that fails to import must surface its error, not exit 2 (a Stop hook exit 2 blocks).
+        with tempfile.TemporaryDirectory() as d:
+            lib = os.path.join(d, "lib")
+            shutil.copytree(LIB, lib)
+            with open(os.path.join(lib, "second_brain", "check_close.py"), "w") as f:
+                f.write("import nosuchmodule\n")
+            r = subprocess.run([sys.executable, "-I", os.path.join(lib, "sb.py"), "check-close"],
+                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        self.assertNotEqual(r.returncode, 2, r.stderr)
+        self.assertIn("nosuchmodule", r.stderr)
+        self.assertNotIn("usage:", r.stderr)
 
 
 if __name__ == "__main__":

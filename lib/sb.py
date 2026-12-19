@@ -20,14 +20,10 @@ COMMANDS = {
 
 def main(argv):
     mod = COMMANDS.get(argv[0]) if argv else None
-    try:
-        module = importlib.import_module("second_brain." + mod) if mod else None
-    except ModuleNotFoundError:  # command not ported yet
-        module = None
-    if module is None:
+    if mod is None:
         sys.stderr.write("usage: sb.py <%s> [args...]\n" % "|".join(COMMANDS))
         return 2
-    return module.main(argv[1:])
+    return importlib.import_module("second_brain." + mod).main(argv[1:])
 
 
 if __name__ == "__main__":

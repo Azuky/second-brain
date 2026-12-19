@@ -48,7 +48,7 @@ def looks_foreign(vault):
 def has_handcopied_rules(path):
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
-            lines = f.read().splitlines()
+            lines = f.read().split("\n")
     except OSError:
         return False
     inside = False

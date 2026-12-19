@@ -130,6 +130,12 @@ class SetupTest(SandboxTest):
         self.assertIn("note: your CLAUDE.md has its own copy of the method rules; delete it so they don't load twice.", out)
         self.assertEqual(before, sums(ch3, "CLAUDE.md"), "CLAUDE.md unchanged")
 
+    def test_separator_is_not_a_line_start(self):
+        ch5 = self.p("ch-sep")
+        write(os.path.join(ch5, "CLAUDE.md"), "intro\u2028## Always-active rules\n")
+        rc, out = self.setup("--vault", self.p("v8"), "--claude-home", ch5)
+        self.assertNotIn("note:", out, "U+2028 made a heading line start")
+
     def test_heading_inside_markers(self):
         ch4 = self.p("ch-inside")
         write(os.path.join(ch4, "CLAUDE.md"),

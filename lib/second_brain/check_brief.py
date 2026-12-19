@@ -61,7 +61,7 @@ def _run():
     if not isinstance(path, str) or not path or not os.path.isfile(path):
         return 0
     with open(path, encoding="utf-8", errors="replace") as f:
-        lines = f.read().splitlines()
+        lines = f.read().split("\n")
     first_user = next((ln for ln in lines if ROLE_USER.search(ln)), "")
     if "# TASK BRIEF" not in first_user:
         return 0
