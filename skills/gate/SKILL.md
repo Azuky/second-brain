@@ -1,7 +1,7 @@
 ---
 name: gate
 description: Use before committing code destined for a commit/MR — tests/lint, then code/security/UI/UX reviewer subagents chosen by the diff, triage, fix cycle, READY/NOT-READY verdict
-argument-hint: [--code-review-model sonnet|opus]
+argument-hint: [--code-review-model sonnet|opus] [--code-review-depth quick|standard|deep] [--code-review-effort low|medium|high|xhigh]
 ---
 
 Run the method's quality gate on the current working diff, BEFORE committing,
@@ -11,12 +11,18 @@ have one.
 
 ## 0. Arguments
 
-The only flag is `--code-review-model sonnet|opus`: it overrides the model
-the gate picks for `second-brain:reviewer-code` (§4), for this run only. No
-flag → the gate picks. Any other value for it, or any other `--` flag → reply
-`usage: /second-brain:gate [--code-review-model sonnet|opus]` and stop before
-running anything. Plain words (e.g. "with screens", a base ref) are the
-user's request, not an error.
+Three flags override what the gate picks for `second-brain:reviewer-code`
+(§4), for this run only; each replaces only its own setting:
+- `--code-review-model sonnet|opus`
+- `--code-review-depth quick|standard|deep`
+- `--code-review-effort low|medium|high|xhigh` (`max` and `ultra` are not
+  accepted)
+
+No flag → the gate picks. A flag with no value or a value not listed, a flag
+given twice, or any other `--` flag → reply
+`usage: /second-brain:gate [--code-review-model sonnet|opus] [--code-review-depth quick|standard|deep] [--code-review-effort low|medium|high|xhigh]`
+and stop before running anything. Plain words (e.g. "with screens", a base
+ref) are the user's request, not an error.
 
 ## 1. Classify the diff
 
@@ -69,14 +75,25 @@ The reviewers review exactly what the brief names: the `Diff:` command's
 output plus the `Untracked:` files (`git diff` doesn't show new untracked
 files, so the brief lists them).
 
-**Code reviewer model and effort** — pick both from the diff and pass them as
-the Agent call's `model` and `effort` (the brief's `Effort:` says the same):
-- `effort`: `low` for a tiny or routine diff; `medium`, then `high` as size
-  and risk grow; `xhigh` for a large (more than ~400 changed lines or ~12
-  files) or Sensitive diff. Never `max` or `ultra`.
-- `model`: **sonnet** at `low` effort, **opus** from `medium` up (a live run
-  showed Sonnet at `medium` missing what Opus found). `--code-review-model`
-  (§0) replaces this pick.
+**Code reviewer depth, effort and model** — depth (the brief's `Depth:`)
+picks which review steps run; effort (the Agent call's `effort`) is how hard
+the model thinks. Size the diff by lines a person wrote: leave out generated,
+lock, snapshot and fixture-data files.
+
+| Diff | Depth | Effort | Model |
+|---|---|---|---|
+| tiny or routine | `quick` | `low` | sonnet |
+| normal | `standard` | `medium` | opus |
+| large (more than ~400 such lines) | `deep` | `high` | opus |
+| Sensitive | `deep` | `xhigh` | opus |
+
+- `xhigh` only for a Sensitive diff; never `max` or `ultra`.
+- A flag (§0) replaces only its own setting. A depth given without an effort
+  takes the effort the table gives that depth for this diff (`deep` → `high`,
+  or `xhigh` on a Sensitive diff).
+- `model`: **sonnet** only at `low` effort, opus above it (a live run showed
+  Sonnet at `medium` missing what Opus found), unless `--code-review-model`
+  is given. Pass it as the Agent call's `model`.
 - The security reviewer keeps its own model (opus); UI and UX keep theirs.
 
 Each gets a brief that starts with `# REVIEW BRIEF` (never `# TASK BRIEF`):
@@ -88,7 +105,7 @@ Base: <base ref>
 Diff: <command that shows the change, e.g. git diff <base>>
 Untracked: <output of git ls-files --others --exclude-standard, or "none">
 Task: <one or two lines: what the change is for>
-Effort: <low|medium|high|xhigh>    (code only: as picked above)
+Depth: <quick|standard|deep>       (code only: as picked above)
 Screens: off | on <URL>            (ui/ux only)
 Previous findings: <list>          (re-review only)
 ```
@@ -128,6 +145,13 @@ are new code) and every other reviewer that had confirmed findings, each with
 its `Previous findings:`. **Max 2 fix cycles** (MULTI-AGENT.md); on the third
 the diagnosis goes up to the human.
 
+Before sending the fix briefs, record a snapshot ref with `git stash create`
+(it changes no file, index or ref; if it prints nothing, use `HEAD`). A
+re-review's `Diff:` is the fix diff only: `git diff <snapshot>`; its
+`Untracked:` lists the untracked files the fix created or changed. The code
+reviewer's depth, effort and model are picked again from it (§4), except
+settings the user gave as flags, which hold for the whole run.
+
 ## 7. Verdict (mandatory, last line of the gate)
 
 ```
@@ -136,7 +160,7 @@ GATE: NOT-READY — <n> confirmed finding(s) open: <one line each>
 ```
 
 Above the verdict line, the verdict notes start with
-`Code reviewer: <model>, <effort> (picked | --code-review-model)`.
+`Code reviewer: <model>, <depth>, <effort> (picked | flags: <the flags given>)`.
 
 Only **READY** enables the commit. NOT-READY at the cycle cap → present the
 open findings to the human and stop; never "READY with caveats".
