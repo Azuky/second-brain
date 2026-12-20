@@ -87,7 +87,7 @@ anything to the team's repos:
 |---|---|---|---|
 | `implementer` | Implement per brief, in **any stack** (it detects it) | Implementer (Sonnet) | Read, Edit, Write, Bash, Glob, Grep |
 | `tester` | Write and run the brief's tests, in **any framework** | Implementer (Sonnet) | Read, Edit, Write, Bash, Glob, Grep |
-| `reviewer-code` | Gate: review steps by effort (`low`/`medium`/`high`/`xhigh`) + second look: correctness, removed behavior, callers, conventions, simplicity, reuse, tests | Sonnet or Opus, picked by the gate (`--code-review-model` overrides) | Read, Grep, Glob, Bash (read-only) |
+| `reviewer-code` | Gate: review steps by depth (`quick`/`standard`/`deep`) + second look: correctness, removed behavior, callers, conventions, simplicity, reuse, tests | Sonnet or Opus; depth, effort and model picked by the gate (`--code-review-model`/`-depth`/`-effort` override) | Read, Grep, Glob, Bash (read-only) |
 | `reviewer-security` | Gate: injection, access control, secrets, data exposure, XSS, deps; one Sonnet filter subagent per finding, drops confidence < 8 | Opus | Read, Grep, Glob, Bash, Agent (read-only) |
 | `reviewer-ui` | Gate: design tokens, consistency, overflow, contrast; screens optional | Sonnet | Read, Grep, Glob, Bash, Chrome DevTools (read-only) |
 | `reviewer-ux` | Gate: flows, states, roles, copy, accessibility; screens optional | Sonnet | Read, Grep, Glob, Bash, Chrome DevTools (read-only) |

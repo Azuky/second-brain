@@ -179,10 +179,12 @@ class TestAgents(unittest.TestCase):
         self.assertIn("tools: Read, Grep, Glob, Bash", frontmatter(text))
         for s in ("/code-review", "git diff origin/HEAD"):
             self.assertNotIn(s, text)
-        for s in ("`low`", "`medium`", "`high`", "`xhigh`", "second look", "important", "pre_existing",
-                  "nit", "Previous findings", "COVERAGE: code — ", "everything `Task:`",
-                  "every file type and the deleted lines included", "open every changed"):
+        for s in ("`quick`", "`standard`", "`deep`", "Depth:", "From `standard` up", "second look", "important",
+                  "pre_existing", "nit", "Previous findings", "COVERAGE: code — <depth>, <model>",
+                  "everything `Task:`", "every file type and the deleted lines included", "open every changed"):
             self.assertIn(s, text)
+        for s in ("Effort:", "`xhigh`", "From `medium` up"):
+            self.assertNotIn(s, text)
 
     def test_workers_current_standards(self):
         both = ("## Safe commands", "Code graph (Graphify)", "`.env.example`", "make clean",
@@ -219,12 +221,18 @@ class TestGate(unittest.TestCase):
     def test_gate_screens_sequential(self):
         self.assertIn("one after the other", self.g.lower())
 
-    def test_gate_code_review_model(self):
-        self.assertIn("argument-hint: [--code-review-model sonnet|opus]", frontmatter(self.g))
-        for s in ("--code-review-model", "Effort: <low|medium|high|xhigh>", "`model`", "`effort`",
-                  "usage", "(unfiltered)", "picked", "**opus** from `medium` up", "`pre_existing` and `nit` findings go to the verdict notes",
-                  "Plain words"):
+    def test_gate_code_review_flags(self):
+        flags = ("[--code-review-model sonnet|opus] [--code-review-depth quick|standard|deep] "
+                 "[--code-review-effort low|medium|high|xhigh]")
+        self.assertIn("argument-hint: " + flags, frontmatter(self.g))
+        for s in ("usage: /second-brain:gate " + flags, "Depth: <quick|standard|deep>", "`model`", "`effort`",
+                  "no value", "given twice", "`max`", "lines a person wrote", "`xhigh` only for a Sensitive diff",
+                  "**sonnet** only at `low` effort", "the fix diff only", "hold for the whole run", "`xhigh` on a Sensitive diff", "git stash create",
+                  "Code reviewer: <model>, <depth>, <effort>", "(unfiltered)", "picked",
+                  "`pre_existing` and `nit` findings go to the verdict notes", "Plain words"):
             self.assertIn(s, self.g)
+        for s in ("Effort: <", "~12", "**opus** from `medium` up"):
+            self.assertNotIn(s, self.g)
         for s in ("built-in command failed", "built-in commands review"):
             self.assertNotIn(s, self.g)
 
