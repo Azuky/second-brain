@@ -226,12 +226,13 @@ class TestGate(unittest.TestCase):
                  "[--code-review-effort low|medium|high|xhigh]")
         self.assertIn("argument-hint: " + flags, frontmatter(self.g))
         for s in ("usage: /second-brain:gate " + flags, "Depth: <quick|standard|deep>", "`model`", "`effort`",
-                  "no value", "given twice", "`max`", "lines a person wrote", "`xhigh` only for a Sensitive diff",
-                  "**sonnet** only at `low` effort", "the fix diff only", "hold for the whole run", "`xhigh` on a Sensitive diff", "git stash create",
+                  "no value", "given twice", "`max`", "lines a person wrote", "`xhigh` only when `--code-review-effort xhigh`",
+                  "Sensitive doesn't change this row",
+                  "**sonnet** only at `low` effort", "the fix diff only", "hold for the whole run", "git stash create",
                   "Code reviewer: <model>, <depth>, <effort>", "(unfiltered)", "picked",
                   "`pre_existing` and `nit` findings go to the verdict notes", "Plain words"):
             self.assertIn(s, self.g)
-        for s in ("Effort: <", "~12", "**opus** from `medium` up"):
+        for s in ("Effort: <", "~12", "**opus** from `medium` up", "| Sensitive | `deep`", "on a Sensitive diff"):
             self.assertNotIn(s, self.g)
         for s in ("built-in command failed", "built-in commands review"):
             self.assertNotIn(s, self.g)
