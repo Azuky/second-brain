@@ -50,7 +50,7 @@ Fixed rules (they go in the prompt of every subagent definition):
 
 1. Work **only** within the brief's scope. If information is missing, report
    it as a blocker — don't explore blindly or resolve it on your own.
-2. **Don't run git commands.** Ever.
+2. **Don't run git commands.** Ever. (Only exception: `task-lead`, see Task leads.)
 3. **Don't modify** CONTEXT.md or method state files.
 4. **Don't make design decisions**: doubts go back to the parent in the
    report, and if they're decisions, from the parent to the human.
@@ -87,6 +87,7 @@ anything to the team's repos:
 |---|---|---|---|
 | `implementer` | Implement per brief, in **any stack** (it detects it) | Implementer (Sonnet) | Read, Edit, Write, Bash, Glob, Grep |
 | `tester` | Write and run the brief's tests, in **any framework** | Implementer (Sonnet) | Read, Edit, Write, Bash, Glob, Grep |
+| `task-lead` | Run one task of an approved plan end to end (see Task leads) | Opus, medium effort | Read, Edit, Write, Bash, Glob, Grep, Skill, Agent |
 | `reviewer-code` | Gate: review steps by depth (`quick`/`standard`/`deep`) + second look: correctness, removed behavior, callers, conventions, simplicity, reuse, tests | Sonnet or Opus; depth, effort and model picked by the gate (`--code-review-model`, `--code-review-depth` and `--code-review-effort` override) | Read, Grep, Glob, Bash (read-only) |
 | `reviewer-security` | Gate: injection, access control, secrets, data exposure, XSS, deps; one Sonnet filter subagent per finding, drops confidence < 8 | Opus | Read, Grep, Glob, Bash, Agent (read-only) |
 | `reviewer-ui` | Gate: design tokens, consistency, overflow, contrast; screens optional | Sonnet | Read, Grep, Glob, Bash, Chrome DevTools (read-only) |
@@ -121,6 +122,57 @@ the brief is badly written (rewrite it) or there's a design decision hiding
 inside (up to the human). An agent polishing in circles never converges —
 the cap forces the diagnosis upward.
 
+## Task leads: running a whole plan
+
+For an approved plan of 3 or more tasks, or any unattended run, the main
+session gives each task to a fresh `second-brain:task-lead`. File contents,
+diffs and review reports stay in the lead's context and end with it.
+
+```
+main session            plan, decisions, CONTEXT.md, one line per task
+└─ task-lead            one task, then gone
+   ├─ implementer / tester
+   └─ gate reviewers    (security's filter agents are the third and last layer)
+```
+
+Leads run **one at a time**: they share the main checkout. Before the first
+one, check out the plan's branch and note its base commit.
+
+```
+# LEAD BRIEF
+Plan: <absolute path of the plan>
+Task: <number and title>
+Repo: <absolute path>
+Branch: <the plan's branch, already checked out>
+Report: <plan path without .md>-reports/task-<n>.md
+Decisions: <decisions and earlier results this task needs, or "none">
+Skills: <0-2 skills for the workers, or "none">
+```
+
+For each unchecked task whose dependencies are done, launch a lead and act on
+its one-line reply:
+
+| Reply | Main session |
+|---|---|
+| `DONE <commit> — …` | Check that the commit is on the branch and `git status` shows nothing new; tick the task in the plan with its commit; update CONTEXT.md; next task |
+| `BLOCKED — <question>` | Write the question in CONTEXT.md; skip the tasks that depend on it; next task |
+| `FAILED — …` | Read the report; one new lead with a better brief; if that fails too, treat it as BLOCKED |
+| No status line | Check `git log` and the report file; retry once |
+
+Don't read a report unless the reply calls for it. Unfinished edits of a
+BLOCKED or FAILED task are on the `wip/…` branch its report names.
+
+After the last task: `/second-brain:gate phase mode since <base>`, then PR and
+`/second-brain:close`, listing the open questions for the human.
+
+Unattended runs:
+- Use an interactive session, not `claude -p`: there a lead doesn't wait for
+  the background agents it starts.
+- A permission prompt stops the run until someone answers. Set the
+  permissions the plan's commands need first.
+- After a compaction the session-start hook says to continue from CONTEXT.md
+  and the plan, so keep both current after every task.
+
 ## Parallelism
 
 - Two or more **independent tasks with no shared files** can be dispatched in
@@ -131,7 +183,7 @@ the cap forces the diagnosis upward.
 - The parent integrates the reports **sequentially**, verifying after each
   integration (not at the end of all of them).
 - **`/second-brain:gate` runs after integrating**, on the combined diff — never per
-  subagent. Reviewing fragments blesses parts that break in combination.
+  worker (a task lead gates its whole task). Reviewing fragments blesses parts that break in combination.
 
 ## Fork: the exception that inherits context
 

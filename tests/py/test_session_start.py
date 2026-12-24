@@ -56,6 +56,16 @@ class SessionStartTest(SandboxTest):
         self.assertIn("Vault: " + self.vault, j["additionalContext"], "json: vault path round-trips")
         self.assertEqual(j["hookEventName"], "SessionStart", "json: event name")
 
+    def test_compact_resume(self):
+        r = self.hook('{"session_id":"c","source":"compact"}')
+        self.assertIn("Context was compacted", r.text)
+        self.assertIn("If a plan was being run", r.text)
+        self.assertIn("Otherwise carry on", r.text)
+
+    def test_no_resume_on_startup(self):
+        for stdin in ('{"session_id":"s","source":"startup"}', '{"session_id":"s"}'):
+            self.assertNotIn("Context was compacted", self.hook(stdin).text)
+
     def test_empty_vault(self):
         r = self.hook('{"session_id":"x"}', CLAUDE_PLUGIN_OPTION_VAULT="")
         self.assertEqual(r.rc, 0, "empty vault: exit 0")

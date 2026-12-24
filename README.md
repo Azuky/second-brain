@@ -19,8 +19,9 @@ everything you learn is written down.
   close a session properly, check that delegated briefs carry evidence, and
   (optionally) record metrics. Every hook fails open: a problem never blocks
   your session.
-- Two **agents**, `second-brain:implementer` and `second-brain:tester`, for
-  delegated implementation and testing.
+- **Agents**: `second-brain:implementer` and `second-brain:tester` for
+  delegated implementation and testing, and `second-brain:task-lead`, which
+  runs one task of a plan end to end so the main session stays small.
 - **Safety rules**: routine steps (install, branch, commit, push, PR,
   recoverable deletions) run without asking and are reported; pushing to
   `main`, force-push, merging and unrecoverable deletions still ask first; a

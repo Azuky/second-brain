@@ -24,6 +24,17 @@ given twice, or any other `--` flag → reply
 and stop before running anything. Plain words (e.g. "with screens", a base
 ref) are the user's request, not an error.
 
+**Modes** (plain words in the request; neither → the whole gate as written):
+- `task mode` — a `second-brain:task-lead` gating its one task. Launch only
+  the code reviewer, plus the security reviewer when Sensitive; no UI/UX, no
+  screens. Limit `Diff:` and `Untracked:` to the task's files. "Main session"
+  below means the lead running the gate.
+- `phase mode since <base>` — the main session, once, after the plan's last
+  task. `Diff:` is `git diff <base>`, the whole phase. The code reviewer is
+  sized by that diff and the UI/UX reviewers run when Visible. The security
+  reviewer runs only for a Sensitive fix made in this run: each task already
+  had its own.
+
 ## 1. Classify the diff
 
 From the touched paths and content (a diff can be several):
@@ -167,4 +178,5 @@ Only **READY** enables the commit. NOT-READY at the cycle cap → present the
 open findings to the human and stop; never "READY with caveats".
 
 Rules: the gate runs on the **integrated** diff (after merging subagent
-work), never per subagent. The gate itself makes no design decisions.
+work), never per worker. Leads run one task mode gate per task. The gate
+itself makes no design decisions.

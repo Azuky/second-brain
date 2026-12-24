@@ -114,7 +114,7 @@ class TestSkills(unittest.TestCase):
 
 class TestAgents(unittest.TestCase):
     def test_agents_named(self):
-        for a in "implementer tester reviewer-code reviewer-security reviewer-ui reviewer-ux".split():
+        for a in "implementer tester task-lead reviewer-code reviewer-security reviewer-ui reviewer-ux".split():
             with self.subTest(name="agent %s" % a):
                 f = "agents/%s.md" % a
                 self.assertTrue(os.path.isfile(os.path.join(REPO, f)))
@@ -198,6 +198,17 @@ class TestAgents(unittest.TestCase):
                 with self.subTest(name="%s: '%s'" % (a, s)):
                     self.assertIn(s, text)
 
+    def test_task_lead(self):
+        text = rd("agents/task-lead.md")
+        fm = frontmatter(text)
+        for s in ("model: opus", "effort: medium", "tools: Read, Edit, Write, Bash, Glob, Grep, Skill, Agent"):
+            self.assertIn(s, fm)
+        for s in ("# LEAD BRIEF", "# TASK BRIEF", "task mode", "second-brain:implementer", "second-brain:tester",
+                  "DONE <commit>", "BLOCKED —", "FAILED —", "wip/<plan>-task-<n>", "Never push", "by explicit",
+                  "`.env.example`", "make clean"):
+            with self.subTest(name="task-lead: '%s'" % s):
+                self.assertIn(s, text)
+
     def test_multi_agent_no_copy(self):
         text = rd("method/MULTI-AGENT.md")
         self.assertNotIn("## Definition example", text)
@@ -237,11 +248,23 @@ class TestGate(unittest.TestCase):
         for s in ("built-in command failed", "built-in commands review"):
             self.assertNotIn(s, self.g)
 
+    def test_gate_modes(self):
+        for s in ("task mode", "phase mode since <base>", "Leads run one task mode gate per task"):
+            self.assertIn(s, self.g)
+        self.assertNotIn("never per subagent", self.g)
+
     def test_gate_security_via_reviewer(self):
         self.assertIsNone(re.search("Sensitive.*additionally", self.g), "parent still runs /security-review")
 
 
 class TestMethodDocs(unittest.TestCase):
+    def test_task_lead_docs(self):
+        rules = rd("method/rules.md")
+        self.assertIn("second-brain:task-lead", rules)
+        self.assertLessEqual(len(rules.encode("utf-8")), 5000)
+        for s in ("# LEAD BRIEF", "one at a time", "phase mode", "claude -p"):
+            self.assertIn(s, rd("method/MULTI-AGENT.md"))
+
     def test_docs_no_builtin_in_gate(self):
         self.assertNotIn("run the native `/code-review`", rd("method/MULTI-AGENT.md"))
         self.assertNotIn("run by `second-brain:reviewer-", rd("method/SKILLS-REGISTRY.md"))

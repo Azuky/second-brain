@@ -60,6 +60,11 @@ def main(argv):
             ctx += ("\nOld sbm install detected — run /second-brain:setup to migrate "
                     "(rules and hooks may load twice until then).")
 
+        if data.get("source") == "compact":
+            ctx += ("\n\nContext was compacted. If a plan was being run, re-read the project's CONTEXT.md and "
+                    "the plan, check `git log`, and continue with the next unchecked task without waiting for "
+                    "the user. Otherwise carry on with the user's last request.")
+
         _touch_marker(data)
         common.emit({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": ctx}})
     except Exception:
