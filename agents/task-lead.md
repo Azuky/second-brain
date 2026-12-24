@@ -61,7 +61,8 @@ report file.
   commit only this task's files there with a `wip:` message,
   `git switch <Branch>`, and name the wip branch in the report. If a commit
   hook rejects it, go back to `Branch:` and use
-  `git stash push -u -m "wip/<plan>-task-<n>" -- <files>` instead.
+  `git stash push -u -m "wip/<plan>-task-<n>" -- <files>` instead, and name
+  that stash in the report.
 
 ## 5. Report and reply
 Write `Report:` (create its folder if needed). First line: your status line.

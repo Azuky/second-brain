@@ -72,7 +72,8 @@
 
 ## Sessions
 - Open a session: `/second-brain:start`. Close each task or the session:
-  `/second-brain:close` — mandatory before moving to the next task or stopping.
+  `/second-brain:close` — mandatory before moving to the next task
+  or stopping (task-lead runs: once, at the end).
 - Model and effort are fixed when opening; changing them mid-way **invalidates
   the cache** → do it at the `/second-brain:close`→`/second-brain:start` break.
   Context pruning and detail in `MODEL-ROUTING.md` in the method docs.

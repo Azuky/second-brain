@@ -264,6 +264,7 @@ class TestMethodDocs(unittest.TestCase):
         self.assertIn("second-brain:task-lead", rules)
         self.assertLessEqual(len(rules.encode("utf-8")), 5000)
         self.assertIn("close once, at the end", rules)
+        self.assertIn("or stopping (task-lead runs: once, at the end)", rules)
         self.assertIn("phase mode since <base>", rules)
         self.assertIn("run through task leads", rd("skills/close/SKILL.md"))
         self.assertIn("task-lead", rd("method/MODEL-ROUTING.md"))

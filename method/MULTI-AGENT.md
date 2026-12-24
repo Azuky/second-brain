@@ -159,10 +159,10 @@ its one-line reply:
 | `DONE <commit> — …` | Check that the commit is on the branch and `git status` shows nothing new; tick the task in the plan with its commit; update CONTEXT.md; next task |
 | `BLOCKED — <question>` | Write the question in CONTEXT.md; skip the tasks that depend on it; next task |
 | `FAILED — …` | Read the report; one new lead with a better brief; if that fails too, treat it as BLOCKED |
-| No status line | Check `git log`, `git status` and the current branch. Commit is there → treat as DONE. Otherwise move its leftover files to a `wip/<plan>-task-<n>` branch, go back to the plan's branch and retry once. Second miss → BLOCKED |
+| No status line | Check `git log`, `git status` and the current branch. Task's commit is on the plan's branch → treat as DONE. Otherwise move its leftover files to a `wip/<plan>-task-<n>` branch, go back to the plan's branch and retry once. Second miss → BLOCKED |
 
 Don't read a report unless the reply calls for it. Unfinished edits of a
-BLOCKED or FAILED task are on the `wip/…` branch its report names.
+BLOCKED or FAILED task are on the `wip/…` branch (or stash) its report names.
 
 After the last task: `/second-brain:gate phase mode since <base>`, then PR and
 `/second-brain:close`, listing the open questions for the human.
