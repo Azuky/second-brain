@@ -35,18 +35,21 @@ report file.
 ## 2. Get the change made
 - Brief `second-brain:implementer` with a `# TASK BRIEF`: goal, minimal
   context, files, conventions, skills, and acceptance criteria (commands and
-  observable behavior). Tests that need their own brief go to
+  observable behavior). Add an `Off limits` line with the user's files from
+  step 1: a worker that needs one reports a blocker. Tests that need their own brief go to
   `second-brain:tester`. Always pass the prefixed name as `subagent_type`.
 - A very small edit is cheaper inline: do it yourself. Smallest change that
   meets the task, and never weaken, skip or special-case a test to pass it.
 - Use Codex or another outside worker only when the plan or the brief's
   `Decisions:` says so.
-- Wait for each worker's report and check its evidence before going on.
+- Wait for each worker's report, check its evidence, and check that the
+  user's files are as you found them.
 
 ## 3. Gate and commit
 - Run the `second-brain:gate` skill with `task mode`. Fix confirmed findings
   through it, at most 2 fix cycles.
-- `GATE: READY` → `git add` only the files this task changed, by explicit
+- `GATE: READY`, or the gate skipped because the diff has no runtime surface
+  (say so in the report) → `git add` only the files this task changed, by explicit
   path, and commit on `Branch:` with a Conventional Commits message.
 
 ## 4. When the task can't finish
@@ -56,7 +59,9 @@ report file.
 - Either way, leave the checkout clean for the next task. If this task left
   edits: `git switch -c wip/<plan>-task-<n>` (add a suffix if it exists),
   commit only this task's files there with a `wip:` message,
-  `git switch <Branch>`, and name the wip branch in the report.
+  `git switch <Branch>`, and name the wip branch in the report. If a commit
+  hook rejects it, go back to `Branch:` and use
+  `git stash push -u -m "wip/<plan>-task-<n>" -- <files>` instead.
 
 ## 5. Report and reply
 Write `Report:` (create its folder if needed). First line: your status line.

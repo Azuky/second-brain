@@ -30,7 +30,8 @@ ref) are the user's request, not an error.
   screens. Limit `Diff:` and `Untracked:` to the task's files. "Main session"
   below means the lead running the gate.
 - `phase mode since <base>` — the main session, once, after the plan's last
-  task. `Diff:` is `git diff <base>`, the whole phase. The code reviewer is
+  task. `Diff:` is `git diff <base> HEAD`, the whole phase. Files
+  changed or untracked before the run are the user's: not reviewed, not fixed. The code reviewer is
   sized by that diff and the UI/UX reviewers run when Visible. The security
   reviewer runs only for a Sensitive fix made in this run: each task already
   had its own.

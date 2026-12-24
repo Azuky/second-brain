@@ -61,9 +61,11 @@ def main(argv):
                     "(rules and hooks may load twice until then).")
 
         if data.get("source") == "compact":
-            ctx += ("\n\nContext was compacted. If a plan was being run, re-read the project's CONTEXT.md and "
-                    "the plan, check `git log`, and continue with the next unchecked task without waiting for "
-                    "the user. Otherwise carry on with the user's last request.")
+            ctx += ("\n\nContext was compacted. If you are a subagent, carry on with your own task only. "
+                    "If a plan was being run, re-read the project's CONTEXT.md and the plan, and check `git log`. "
+                    "If a task lead is still running, wait for its reply. Then continue with the next unchecked "
+                    "task that isn't blocked, without waiting for the user. "
+                    "Otherwise carry on with the user's last request.")
 
         _touch_marker(data)
         common.emit({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": ctx}})

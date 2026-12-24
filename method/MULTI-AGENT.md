@@ -17,7 +17,8 @@ SUBAGENT (ephemeral, one per task)
   · Context = ONLY its brief: goal, files, pointed conventions
   · Generic role and stack-agnostic: detects the repo's stack; reads
     conventions from the repo's CLAUDE.local.md
-  · Does NOT read CONTEXT.md, does NOT touch git, does NOT decide design
+  · Does NOT read CONTEXT.md, does NOT touch git (except `task-lead`),
+    does NOT decide design
   · Returns a REPORT with a fixed format and bounded length
 ```
 
@@ -136,7 +137,8 @@ main session            plan, decisions, CONTEXT.md, one line per task
 ```
 
 Leads run **one at a time**: they share the main checkout. Before the first
-one, check out the plan's branch and note its base commit.
+one, check out the plan's branch, write its base commit in CONTEXT.md and note
+what `git status` already shows: those files are the user's.
 
 ```
 # LEAD BRIEF
@@ -157,7 +159,7 @@ its one-line reply:
 | `DONE <commit> — …` | Check that the commit is on the branch and `git status` shows nothing new; tick the task in the plan with its commit; update CONTEXT.md; next task |
 | `BLOCKED — <question>` | Write the question in CONTEXT.md; skip the tasks that depend on it; next task |
 | `FAILED — …` | Read the report; one new lead with a better brief; if that fails too, treat it as BLOCKED |
-| No status line | Check `git log` and the report file; retry once |
+| No status line | Check `git log`, `git status` and the current branch. Commit is there → treat as DONE. Otherwise move its leftover files to a `wip/<plan>-task-<n>` branch, go back to the plan's branch and retry once. Second miss → BLOCKED |
 
 Don't read a report unless the reply calls for it. Unfinished edits of a
 BLOCKED or FAILED task are on the `wip/…` branch its report names.

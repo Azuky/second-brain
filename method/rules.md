@@ -54,8 +54,8 @@
   `SKILLS-REGISTRY.md` in the method docs.
 - Approved plan of 3+ tasks, or an unattended run → one
   **`second-brain:task-lead`** per task, one at a time; read only its status
-  line, then `/second-brain:gate phase mode` at the end ("Task leads" in
-  `MULTI-AGENT.md`).
+  line, then `/second-brain:gate phase mode since <base>`; update CONTEXT.md
+  per task, close once, at the end ("Task leads" in `MULTI-AGENT.md`).
 - Code destined for a commit/MR → `/second-brain:gate` on the integrated diff;
   only a READY verdict enables the commit (detail in the
   gate skill).

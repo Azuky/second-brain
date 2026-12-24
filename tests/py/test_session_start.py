@@ -61,6 +61,8 @@ class SessionStartTest(SandboxTest):
         self.assertIn("Context was compacted", r.text)
         self.assertIn("If a plan was being run", r.text)
         self.assertIn("Otherwise carry on", r.text)
+        self.assertIn("still running", r.text)
+        self.assertIn("If you are a subagent", r.text)
 
     def test_no_resume_on_startup(self):
         for stdin in ('{"session_id":"s","source":"startup"}', '{"session_id":"s"}'):

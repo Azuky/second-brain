@@ -205,7 +205,7 @@ class TestAgents(unittest.TestCase):
             self.assertIn(s, fm)
         for s in ("# LEAD BRIEF", "# TASK BRIEF", "task mode", "second-brain:implementer", "second-brain:tester",
                   "DONE <commit>", "BLOCKED —", "FAILED —", "wip/<plan>-task-<n>", "Never push", "by explicit",
-                  "`.env.example`", "make clean"):
+                  "`.env.example`", "make clean", "Off limits", "no runtime surface", "git stash push"):
             with self.subTest(name="task-lead: '%s'" % s):
                 self.assertIn(s, text)
 
@@ -249,7 +249,8 @@ class TestGate(unittest.TestCase):
             self.assertNotIn(s, self.g)
 
     def test_gate_modes(self):
-        for s in ("task mode", "phase mode since <base>", "Leads run one task mode gate per task"):
+        for s in ("task mode", "phase mode since <base>", "Leads run one task mode gate per task",
+                  "`git diff <base> HEAD`", "changed or untracked before the run"):
             self.assertIn(s, self.g)
         self.assertNotIn("never per subagent", self.g)
 
@@ -262,7 +263,12 @@ class TestMethodDocs(unittest.TestCase):
         rules = rd("method/rules.md")
         self.assertIn("second-brain:task-lead", rules)
         self.assertLessEqual(len(rules.encode("utf-8")), 5000)
-        for s in ("# LEAD BRIEF", "one at a time", "phase mode", "claude -p"):
+        self.assertIn("close once, at the end", rules)
+        self.assertIn("phase mode since <base>", rules)
+        self.assertIn("run through task leads", rd("skills/close/SKILL.md"))
+        self.assertIn("task-lead", rd("method/MODEL-ROUTING.md"))
+        for s in ("# LEAD BRIEF", "one at a time", "phase mode", "claude -p", "Second miss",
+                  "write its base commit in CONTEXT.md"):
             self.assertIn(s, rd("method/MULTI-AGENT.md"))
 
     def test_docs_no_builtin_in_gate(self):
