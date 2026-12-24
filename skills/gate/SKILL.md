@@ -77,20 +77,21 @@ files, so the brief lists them).
 
 **Code reviewer depth, effort and model** — depth (the brief's `Depth:`)
 picks which review steps run; effort (the Agent call's `effort`) is how hard
-the model thinks. Size the diff by lines a person wrote: leave out generated,
-lock, snapshot and fixture-data files.
+the model thinks. Pick the row by size alone, counting lines a person wrote:
+leave out generated, lock, snapshot and fixture-data files.
 
 | Diff | Depth | Effort | Model |
 |---|---|---|---|
 | tiny or routine | `quick` | `low` | sonnet |
 | normal | `standard` | `medium` | opus |
 | large (more than ~400 such lines) | `deep` | `high` | opus |
-| Sensitive | `deep` | `xhigh` | opus |
 
-- `xhigh` only for a Sensitive diff; never `max` or `ultra`.
+- Sensitive doesn't change this row: it adds the security reviewer, which
+  covers that risk.
+- `xhigh` only when `--code-review-effort xhigh` is given; never `max` or
+  `ultra`.
 - A flag (§0) replaces only its own setting. A depth given without an effort
-  takes the effort the table gives that depth for this diff (`deep` → `high`,
-  or `xhigh` on a Sensitive diff).
+  takes the effort the table gives that depth (`deep` → `high`).
 - `model`: **sonnet** only at `low` effort, opus above it (a live run showed
   Sonnet at `medium` missing what Opus found), unless `--code-review-model`
   is given. Pass it as the Agent call's `model`.
