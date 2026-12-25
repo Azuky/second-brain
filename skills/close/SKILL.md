@@ -54,7 +54,9 @@ write it as `"$HOME/…"`: a quoted `~` does not expand.
    the PR/MR per the rules (hub `delivery`). Otherwise leave it uncommitted
    and say why (case B). Report commit, branch and PR link.
 
-Do not move to the next task until the 6 points are done.
+Do not move to the next task until the 6 points are done. Exception: a plan
+run through task leads closes once, after its phase mode gate (which counts
+as point 2); between tasks only CONTEXT.md and the plan are updated.
 
 ## B. Closing a session with a task half-done
 

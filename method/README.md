@@ -48,7 +48,7 @@ simple team documentation remains; everything else lives in the vault.
 | `skills/new-project` | `/second-brain:new-project` — register a project in one step |
 | `skills/kickoff` | `/second-brain:kickoff` — master prompt → register + brief + brain + first plan |
 | `skills/gate` | `/second-brain:gate` — pre-commit gate: tests/lint + code/security/UI/UX reviewer subagents + fix cycle + READY/NOT-READY |
-| `agents/` | Domain subagents (`second-brain:implementer`, `second-brain:tester`, gate reviewers `second-brain:reviewer-code`, `-security`, `-ui`, `-ux`). Sweeps → native **Explore** |
+| `agents/` | Domain subagents (`second-brain:implementer`, `second-brain:tester`, `second-brain:task-lead`, gate reviewers `second-brain:reviewer-code`, `-security`, `-ui`, `-ux`). Sweeps → native **Explore** |
 | `hooks/check-close` (Stop / PreCompact) | Close enforcement (§6.3) |
 | `hooks/check-brief` (SubagentStop) | Brief enforcement (v4): blocks subagent reports without verification evidence |
 | `hooks/metrics-event` (SessionStart / SubagentStop / Stop) | Telemetry events (v4): timestamps for durations — never blocks |
