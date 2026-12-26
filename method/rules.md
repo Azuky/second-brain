@@ -52,13 +52,13 @@
   are **generic-role** and detect the repo's stack — conventions live in its
   `CLAUDE.local.md`. Briefs carry acceptance criteria + 0–2 skills from
   `SKILLS-REGISTRY.md` in the method docs.
-- Approved plan of 3+ tasks, or an unattended run → one
-  **`second-brain:task-lead`** per task, one at a time; read only its status
-  line, then `/second-brain:gate phase mode since <base>`; update CONTEXT.md
-  per task, close once, at the end ("Task leads" in `MULTI-AGENT.md`).
+- Approved plan: `/second-brain:gate task mode` + commit per task, then one code review:
+  `/second-brain:gate phase mode since <base>`. No superpowers reviewers.
+  Update CONTEXT.md per task, close once, at the end. 5+ tasks or unattended
+  → one **`second-brain:task-lead`** per task, one at a time; read only its
+  status line ("Task leads" in `MULTI-AGENT.md`).
 - Code destined for a commit/MR → `/second-brain:gate` on the integrated diff;
-  only a READY verdict enables the commit (detail in the
-  gate skill).
+  only a READY verdict enables the commit.
 - Model by use (Explore→by thoroughness · Implementer→Sonnet ·
   Reasoner→Opus): every delegable task goes to the **cheapest model that
   solves it well** (detail in `MODEL-ROUTING.md` and `MULTI-AGENT.md` in the
@@ -73,7 +73,7 @@
 ## Sessions
 - Open a session: `/second-brain:start`. Close each task or the session:
   `/second-brain:close` — mandatory before moving to the next task
-  or stopping (task-lead runs: once, at the end).
+  or stopping (plans: once, at the end).
 - Model and effort are fixed when opening; changing them mid-way **invalidates
   the cache** → do it at the `/second-brain:close`→`/second-brain:start` break.
   Context pruning and detail in `MODEL-ROUTING.md` in the method docs.

@@ -107,9 +107,9 @@ parent takes the next task from the approved plan
        └─ delegate: brief → subagent (model per MODEL-ROUTING.md)
             └─ report → parent VERIFIES the evidence (build/test +
                criteria evidence)
-                 ├─ green → /second-brain:gate (code destined for commit/MR)
-                 │      ├─ READY → /second-brain:close: CONTEXT.md + metrics +
-                 │      │           commit + push → next
+                 ├─ green → /second-brain:gate task mode
+                 │      ├─ READY → commit + CONTEXT.md → next (after the last
+                 │      │           task: phase mode gate → /second-brain:close)
                  │      └─ NOT-READY → fix briefs (gate findings) →
                  │                     re-dispatch (counts as a cycle)
                  └─ fail/doubts → fix the brief or ESCALATE the model
@@ -125,9 +125,17 @@ the cap forces the diagnosis upward.
 
 ## Task leads: running a whole plan
 
-For an approved plan of 3 or more tasks, or any unattended run, the main
+For an approved plan of 5 or more tasks, or any unattended run, the main
 session gives each task to a fresh `second-brain:task-lead`. File contents,
-diffs and review reports stay in the lead's context and end with it.
+diffs and review reports stay in the lead's context and end with it. On a
+shorter plan leads save nothing: the main session runs the tasks itself, with
+the same reviews: it writes the plan's base commit in CONTEXT.md before the
+first task and commits each task after its READY task mode gate, so the phase
+mode gate sees the whole plan.
+
+**Code is reviewed once per plan**, in the phase mode gate after the last task.
+Each task's gate runs in task mode (tests, lint, security when Sensitive), and
+no superpowers per-task or final reviewer is launched on top.
 
 ```
 main session            plan, decisions, CONTEXT.md, one line per task
@@ -185,7 +193,7 @@ Unattended runs:
 - The parent integrates the reports **sequentially**, verifying after each
   integration (not at the end of all of them).
 - **`/second-brain:gate` runs after integrating**, on the combined diff — never per
-  worker (a task lead gates its whole task). Reviewing fragments blesses parts that break in combination.
+  worker (task mode gates a whole task). Reviewing fragments blesses parts that break in combination.
 
 ## Fork: the exception that inherits context
 

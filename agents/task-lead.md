@@ -46,7 +46,8 @@ report file.
   user's files are as you found them.
 
 ## 3. Gate and commit
-- Run the `second-brain:gate` skill with `task mode`. Fix confirmed findings
+- Run the `second-brain:gate` skill with `task mode` (no code reviewer: that
+  runs once, after the last task). Read the task's diff yourself. Fix confirmed findings
   through it, at most 2 fix cycles.
 - `GATE: READY`, or the gate skipped because the diff has no runtime surface
   (say so in the report) → `git add` only the files this task changed, by explicit

@@ -276,7 +276,7 @@ On completing **each** todo-list task, before moving to the next:
 6. Commit and push the branch (Conventional Commits, English, one line,
    ≤ 100 chars); open the PR/MR per the hub's `delivery`.
 
-You don't move to the next task until the 6 points are done.
+You don't move to the next task until the 6 points are done (a multi-task plan closes once, after its phase mode gate).
 
 The rule is executed by invoking **`/second-brain:close`** (so the detail isn't paid in
 tokens on every message: it lives in the command, not in the global CLAUDE.md).
@@ -335,7 +335,7 @@ Open a session in the repo
                 ones relevant to the task, per the index (§5.4)
                   └─ reports state + tree (cached in the hub, doesn't
                      re-explore) + next step + which docs it'll read,
-                     and waits for confirmation
+                     and carries on
                        └─ plan (superpowers) → human approval
                             └─ [for each task of the plan]
                                   inline or delegate? (§5.4)
@@ -344,9 +344,11 @@ Open a session in the repo
                                        MODEL-ROUTING.md) → report
                                   → parent verifies (build/test green +
                                     criteria evidence) →
-                                    /second-brain:gate READY (code for commit/MR) →
-                                    /second-brain:close: updates CONTEXT.md + metrics +
-                                    brain → commits + pushes the branch
+                                    /second-brain:gate task mode READY →
+                                    commit + CONTEXT.md
+                            └─ after the last task: /second-brain:gate phase mode
+                               (the one code review) → /second-brain:close:
+                               CONTEXT.md + metrics + brain → pushes the branch
                                        └─ PR/MR (ask first if hub `delivery: ask`)
 ```
 

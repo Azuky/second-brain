@@ -25,10 +25,12 @@ and stop before running anything. Plain words (e.g. "with screens", a base
 ref) are the user's request, not an error.
 
 **Modes** (plain words in the request; neither → the whole gate as written):
-- `task mode` — a `second-brain:task-lead` gating its one task. Launch only
-  the code reviewer, plus the security reviewer when Sensitive; no UI/UX, no
-  screens. Limit `Diff:` and `Untracked:` to the task's files. "Main session"
-  below means the lead running the gate.
+- `task mode` — one task of a plan, gated by its `second-brain:task-lead` or by
+  the main session. Tests and lint, plus the security reviewer when
+  Sensitive. **No code reviewer** (first pass or re-review): the code is
+  reviewed once, in phase mode. No UI/UX, no screens. Limit `Diff:` and
+  `Untracked:` to the task's files. "Main session" below means whoever runs
+  the gate.
 - `phase mode since <base>` — the main session, once, after the plan's last
   task. `Diff:` is `git diff <base> HEAD`, the whole phase. Files
   changed or untracked before the run are the user's: not reviewed, not fixed. The code reviewer is
@@ -74,7 +76,7 @@ run it when the user asked for "gate with screens". Then:
 
 | Reviewer | Runs when |
 |---|---|
-| `second-brain:reviewer-code` | always |
+| `second-brain:reviewer-code` | always, except in task mode |
 | `second-brain:reviewer-security` | Sensitive |
 | `second-brain:reviewer-ui` | Visible |
 | `second-brain:reviewer-ux` | Visible |
@@ -153,8 +155,8 @@ The main session triages every finding from every report:
 ## 6. Fix cycle
 
 Confirmed findings → fix briefs → `second-brain:implementer` → re-verify the
-evidence. Then re-run tests/lint, `second-brain:reviewer-code` (always: fixes
-are new code) and every other reviewer that had confirmed findings, each with
+evidence. Then re-run tests/lint, `second-brain:reviewer-code` (always, except in
+task mode: fixes are new code) and every other reviewer that had confirmed findings, each with
 its `Previous findings:`. **Max 2 fix cycles** (MULTI-AGENT.md); on the third
 the diagnosis goes up to the human.
 
@@ -173,11 +175,12 @@ GATE: NOT-READY — <n> confirmed finding(s) open: <one line each>
 ```
 
 Above the verdict line, the verdict notes start with
-`Code reviewer: <model>, <depth>, <effort> (picked | flags: <the flags given>)`.
+`Code reviewer: <model>, <depth>, <effort> (picked | flags: <the flags given>)`,
+or `Code reviewer: phase mode` in task mode.
 
 Only **READY** enables the commit. NOT-READY at the cycle cap → present the
 open findings to the human and stop; never "READY with caveats".
 
 Rules: the gate runs on the **integrated** diff (after merging subagent
-work), never per worker. Leads run one task mode gate per task. The gate
+work), never per worker. Plans run one task mode gate per task. The gate
 itself makes no design decisions.

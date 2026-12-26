@@ -28,4 +28,6 @@ Report:
 3. Which convention-index docs (CLAUDE.local.md) you'll read for that step,
    and why
 
-Wait for my confirmation before writing any file.
+Then carry on with what I asked for, without waiting for a confirmation. Stop
+only for a "Still ask first" case of the rules, a plan that needs approval, or
+when I gave no task.
