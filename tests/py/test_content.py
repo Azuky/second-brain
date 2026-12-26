@@ -249,7 +249,8 @@ class TestGate(unittest.TestCase):
             self.assertNotIn(s, self.g)
 
     def test_gate_modes(self):
-        for s in ("task mode", "phase mode since <base>", "Leads run one task mode gate per task",
+        for s in ("task mode", "phase mode since <base>", "Plans run one task mode gate per task",
+                  "**No code reviewer**", "always, except in task mode",
                   "`git diff <base> HEAD`", "changed or untracked before the run"):
             self.assertIn(s, self.g)
         self.assertNotIn("never per subagent", self.g)
@@ -264,12 +265,16 @@ class TestMethodDocs(unittest.TestCase):
         self.assertIn("second-brain:task-lead", rules)
         self.assertLessEqual(len(rules.encode("utf-8")), 5000)
         self.assertIn("close once, at the end", rules)
-        self.assertIn("or stopping (task-lead runs: once, at the end)", rules)
+        self.assertIn("or stopping (plans: once, at the end)", rules)
         self.assertIn("phase mode since <base>", rules)
+        self.assertIn("No superpowers reviewers", rules)
         self.assertIn("run through task leads", rd("skills/close/SKILL.md"))
+        self.assertNotIn("Wait for my confirmation", rd("skills/start/SKILL.md"))
+        self.assertNotIn("waits for confirmation", rd("method/README.md"))
         self.assertIn("task-lead", rd("method/MODEL-ROUTING.md"))
         for s in ("# LEAD BRIEF", "one at a time", "phase mode", "claude -p", "Second miss",
-                  "write its base commit in CONTEXT.md"):
+                  "write its base commit in CONTEXT.md", "reviewed once per plan",
+                  "commits each task after its READY"):
             self.assertIn(s, rd("method/MULTI-AGENT.md"))
 
     def test_docs_no_builtin_in_gate(self):
