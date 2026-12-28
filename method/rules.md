@@ -9,7 +9,8 @@
 - Task that modifies code → never the native `EnterPlanMode`; plan with
   superpowers and get human approval before touching files. Large (several
   sessions or >~5 steps): `superpowers:brainstorming` (design spec) then
-  `superpowers:writing-plans`. Brief: `superpowers:writing-plans` only.
+  `superpowers:writing-plans`. Brief: only the latter. Device checks
+  are their own plan tasks.
   Saved specs/plans start with frontmatter `type: spec`/`type: plan` + `date:`;
   skip superpowers' "commit the spec" step.
   Save the spec in

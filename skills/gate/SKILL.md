@@ -36,8 +36,8 @@ ref) are the user's request, not an error.
   task. `Diff:` is `git diff <base> HEAD`, the whole phase. Files
   changed or untracked before the run are the user's: not reviewed, not fixed. The code reviewer is
   sized by that diff and the UI/UX reviewers run when Visible. The security
-  reviewer runs once, on the whole phase, when that diff is Sensitive, even if
-  some tasks had their own review.
+  reviewer runs once, on the whole phase, when that diff is Sensitive or touches
+  payments, even if some tasks had their own review.
 
 ## 1. Classify the diff
 
@@ -78,7 +78,7 @@ run it when the user asked for "gate with screens". Then:
 | Reviewer | Runs when |
 |---|---|
 | `second-brain:reviewer-code` | always, except in task mode |
-| `second-brain:reviewer-security` | Sensitive (in task mode, only login, session or payments) |
+| `second-brain:reviewer-security` | Sensitive; in task mode only login, session or payments; in phase mode also payments |
 | `second-brain:reviewer-ui` | Visible |
 | `second-brain:reviewer-ux` | Visible |
 
@@ -158,8 +158,8 @@ The main session triages every finding from every report:
 Confirmed findings → fix briefs → `second-brain:implementer` → re-verify the
 evidence. Then re-run tests/lint, `second-brain:reviewer-code` (always, except in
 task mode: fixes are new code) and every other reviewer that had confirmed findings, each with
-its `Previous findings:`. In phase mode a Sensitive fix also goes to the
-security reviewer, even if it had no findings before. **Max 2 fix cycles** (MULTI-AGENT.md); on the third
+its `Previous findings:`. In phase mode a Sensitive fix, or one that touches
+payments, also goes to the security reviewer, even if it had no findings before. **Max 2 fix cycles** (MULTI-AGENT.md); on the third
 the diagnosis goes up to the human.
 
 Before sending the fix briefs, record a snapshot ref with `git stash create`

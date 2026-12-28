@@ -48,10 +48,12 @@ report file.
 **When the task is a device check** (run the app, tap through it, take
 screenshots): do it yourself, change no code and fix nothing. Write each defect
 in the report with its steps and what you saw, leave the checkout as you found
-it, skip section 3 and reply `DONE none — <n> defects`.
+it, skip section 3 and reply `DONE none — <n> defects`. If your tools can't drive
+the app, or a step couldn't be checked, reply `BLOCKED`, say which and how many
+defects you did find: never `0 defects` for something you didn't see.
 
-**When a coding task has a device check inside**: do the code, skip the check
-and list it under `## Open questions`.
+**When a coding task has a device check inside**: do the code, skip the check,
+list it under `## Open questions` and end the reply with `; device check skipped`.
 
 ## 3. Gate and commit
 - Run the `second-brain:gate` skill with `task mode` (no code reviewer: that
@@ -81,7 +83,7 @@ acceptance criterion and its proof), `## Review notes` (gate verdict and notes),
 
 Reply with the status line and nothing else:
 
-- `DONE <commit> — <what changed>`
+- `DONE <commit> — <what changed>` (plus `; device check skipped` if so)
 - `DONE none — <n> defects` (device check only)
 - `BLOCKED — <question for the human>`
 - `FAILED — <what still fails>`

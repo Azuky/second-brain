@@ -206,7 +206,7 @@ class TestAgents(unittest.TestCase):
         for s in ("# LEAD BRIEF", "# TASK BRIEF", "task mode", "second-brain:implementer", "second-brain:tester",
                   "DONE <commit>", "BLOCKED —", "FAILED —", "wip/<plan>-task-<n>", "Never push", "by explicit",
                   "`.env.example`", "make clean", "Off limits", "no runtime surface", "git stash push",
-                  "DONE none —", "device check"):
+                  "DONE none —", "device check skipped", "never `0 defects`"):
             with self.subTest(name="task-lead: '%s'" % s):
                 self.assertIn(s, text)
 
@@ -253,7 +253,8 @@ class TestGate(unittest.TestCase):
         for s in ("task mode", "phase mode since <base>", "Plans run one task mode gate per task",
                   "**No code reviewer**", "always, except in task mode",
                   "`git diff <base> HEAD`", "changed or untracked before the run",
-                  "login, session or payments", "once, on the whole phase", "a Sensitive fix"):
+                  "login, session or payments", "once, on the whole phase", "a Sensitive fix",
+                  "Sensitive or touches\n  payments"):
             self.assertIn(s, self.g)
         self.assertNotIn("each task already", self.g)
         self.assertNotIn("never per subagent", self.g)
@@ -275,12 +276,14 @@ class TestMethodDocs(unittest.TestCase):
         self.assertNotIn("Wait for my confirmation", rd("skills/start/SKILL.md"))
         self.assertNotIn("waits for confirmation", rd("method/README.md"))
         self.assertIn("main reads no code", rules)
+        self.assertIn("are their own plan tasks", rules)
+        self.assertIn("Device checks", rd("skills/kickoff/SKILL.md"))
         self.assertIn("task-lead", rd("method/MODEL-ROUTING.md"))
         self.assertIn("Device check", rd("method/MODEL-ROUTING.md"))
         for s in ("# LEAD BRIEF", "one at a time", "phase mode", "claude -p", "Second miss",
                   "write its base commit in CONTEXT.md", "reviewed once per plan",
                   "commits each task after its READY", "login, session or payments",
-                  "model: sonnet", "DONE none —", "opens no source files"):
+                  "model: sonnet", "DONE none —", "opens no source files", "device check skipped", "until the phase mode gate"):
             self.assertIn(s, rd("method/MULTI-AGENT.md"))
         self.assertNotIn("security when Sensitive", rd("method/MULTI-AGENT.md"))
 
