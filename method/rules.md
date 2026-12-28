@@ -55,8 +55,8 @@
 - Approved plan: `/second-brain:gate task mode` + commit per task, then one code review:
   `/second-brain:gate phase mode since <base>`. No superpowers reviewers.
   Update CONTEXT.md per task, close once, at the end. 5+ tasks or unattended
-  → one **`second-brain:task-lead`** per task, one at a time; read only its
-  status line ("Task leads" in `MULTI-AGENT.md`).
+  → one **`second-brain:task-lead`** per task, one at a time; main reads no code,
+  only its status line ("Task leads" in `MULTI-AGENT.md`).
 - Code destined for a commit/MR → `/second-brain:gate` on the integrated diff;
   only a READY verdict enables the commit.
 - Model by use (Explore→by thoroughness · Implementer→Sonnet ·
