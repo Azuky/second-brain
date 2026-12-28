@@ -251,8 +251,10 @@ class TestGate(unittest.TestCase):
     def test_gate_modes(self):
         for s in ("task mode", "phase mode since <base>", "Plans run one task mode gate per task",
                   "**No code reviewer**", "always, except in task mode",
-                  "`git diff <base> HEAD`", "changed or untracked before the run"):
+                  "`git diff <base> HEAD`", "changed or untracked before the run",
+                  "login, session or payments", "once, on the whole phase", "a Sensitive fix"):
             self.assertIn(s, self.g)
+        self.assertNotIn("each task already", self.g)
         self.assertNotIn("never per subagent", self.g)
 
     def test_gate_security_via_reviewer(self):
@@ -274,8 +276,9 @@ class TestMethodDocs(unittest.TestCase):
         self.assertIn("task-lead", rd("method/MODEL-ROUTING.md"))
         for s in ("# LEAD BRIEF", "one at a time", "phase mode", "claude -p", "Second miss",
                   "write its base commit in CONTEXT.md", "reviewed once per plan",
-                  "commits each task after its READY"):
+                  "commits each task after its READY", "login, session or payments"):
             self.assertIn(s, rd("method/MULTI-AGENT.md"))
+        self.assertNotIn("security when Sensitive", rd("method/MULTI-AGENT.md"))
 
     def test_docs_no_builtin_in_gate(self):
         self.assertNotIn("run the native `/code-review`", rd("method/MULTI-AGENT.md"))

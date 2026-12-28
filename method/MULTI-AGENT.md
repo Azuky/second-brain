@@ -134,8 +134,9 @@ first task and commits each task after its READY task mode gate, so the phase
 mode gate sees the whole plan.
 
 **Code is reviewed once per plan**, in the phase mode gate after the last task.
-Each task's gate runs in task mode (tests, lint, security when Sensitive), and
-no superpowers per-task or final reviewer is launched on top.
+Security too, when the plan's diff is Sensitive. Each task's gate runs in task
+mode: tests, lint, and a security review only for
+login, session or payments. No superpowers per-task or final reviewer is launched on top.
 
 ```
 main session            plan, decisions, CONTEXT.md, one line per task
