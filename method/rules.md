@@ -9,7 +9,8 @@
 - Task that modifies code → never the native `EnterPlanMode`; plan with
   superpowers and get human approval before touching files. Large (several
   sessions or >~5 steps): `superpowers:brainstorming` (design spec) then
-  `superpowers:writing-plans`. Brief: `superpowers:writing-plans` only.
+  `superpowers:writing-plans`. Brief: only the latter. Device checks
+  are their own plan tasks.
   Saved specs/plans start with frontmatter `type: spec`/`type: plan` + `date:`;
   skip superpowers' "commit the spec" step.
   Save the spec in
@@ -55,8 +56,8 @@
 - Approved plan: `/second-brain:gate task mode` + commit per task, then one code review:
   `/second-brain:gate phase mode since <base>`. No superpowers reviewers.
   Update CONTEXT.md per task, close once, at the end. 5+ tasks or unattended
-  → one **`second-brain:task-lead`** per task, one at a time; read only its
-  status line ("Task leads" in `MULTI-AGENT.md`).
+  → one **`second-brain:task-lead`** per task, one at a time; main reads no code,
+  only its status line ("Task leads" in `MULTI-AGENT.md`).
 - Code destined for a commit/MR → `/second-brain:gate` on the integrated diff;
   only a READY verdict enables the commit.
 - Model by use (Explore→by thoroughness · Implementer→Sonnet ·

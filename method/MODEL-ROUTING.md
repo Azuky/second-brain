@@ -47,6 +47,7 @@ The built-in Explore subagent inherits the parent session's model unless a
 | Bounded refactor with a known pattern | Implementer | The brief defines the pattern; you just apply it |
 | Write technical documentation of what's already done | Implementer | Describes, doesn't decide |
 | Run one task of a plan end to end (`task-lead`) | Reasoner (Opus, medium effort) | Briefs workers and triages review findings |
+| Device check of a plan (`task-lead` with `model: sonnet`) | Implementer | Follows written steps and reads screenshots; changes no code |
 | Plan / design architecture | Reasoner | An error here costs more than the tokens saved |
 | Debugging of a non-obvious cause | Reasoner | Requires hypotheses and sustained reasoning |
 | Code review of a diff | Reasoner | Catching the subtle stuff is exactly the point |

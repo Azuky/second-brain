@@ -42,7 +42,8 @@ with a date.
 2. Invoke `superpowers:writing-plans` (not the native `EnterPlanMode`) and
    propose the MVP plan: short, verifiable phases, derived from the Scope
    (§4) and the Success criteria (§8). The first phase always ends in
-   something that runs (walking skeleton).
+   something that runs (walking skeleton). Device checks (run the app,
+   screenshots) are their own tasks, never a step of a coding task.
 3. Write it to `plans/<YYYY-MM-DD>-mvp.md` (not `docs/superpowers/`) as a draft;
    I review and approve it, then reference it from CONTEXT.md's todo list
    (don't duplicate the steps).

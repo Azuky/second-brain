@@ -134,8 +134,9 @@ first task and commits each task after its READY task mode gate, so the phase
 mode gate sees the whole plan.
 
 **Code is reviewed once per plan**, in the phase mode gate after the last task.
-Each task's gate runs in task mode (tests, lint, security when Sensitive), and
-no superpowers per-task or final reviewer is launched on top.
+Security too, when the plan's diff is Sensitive or touches payments. Each task's gate runs in task
+mode: tests, lint, and a security review only for login, session or payments. No
+superpowers per-task or final reviewer is launched on top.
 
 ```
 main session            plan, decisions, CONTEXT.md, one line per task
@@ -147,6 +148,15 @@ main session            plan, decisions, CONTEXT.md, one line per task
 Leads run **one at a time**: they share the main checkout. Before the first
 one, check out the plan's branch, write its base commit in CONTEXT.md and note
 what `git status` already shows: those files are the user's.
+Then launch the first lead: the main session opens no source files and writes
+no task code until the phase mode gate, because whatever it reads stays in its
+context for the whole plan.
+
+**Device checks** (run the app, tap through it, take screenshots) are their own
+tasks in the plan, never a step of a coding task. Launch their lead with
+`model: sonnet`; every other lead keeps its own model (Opus). It changes no
+code: it reports the defects it finds, and each one with steps that reproduce it becomes a normal
+task with its own lead.
 
 ```
 # LEAD BRIEF
@@ -164,8 +174,9 @@ its one-line reply:
 
 | Reply | Main session |
 |---|---|
-| `DONE <commit> — …` | Check that the commit is on the branch and `git status` shows nothing new; tick the task in the plan with its commit; update CONTEXT.md; next task |
-| `BLOCKED — <question>` | Write the question in CONTEXT.md; skip the tasks that depend on it; next task |
+| `DONE <commit> — …` | Check that the commit is on the branch and `git status` shows nothing new; tick the task in the plan with its commit; update CONTEXT.md; next task. If it ends in `device check skipped`, add a device check task to the plan |
+| `DONE none — <n> defects` | Device check, no commit: check that `git status` shows nothing new and tick the task. With defects, read the report and add one task to the plan per defect with steps that reproduce it; update CONTEXT.md; next task |
+| `BLOCKED — <question>` | Write the question in CONTEXT.md; if it names defects, add their tasks as in the `DONE none` row; skip the tasks that depend on it; next task |
 | `FAILED — …` | Read the report; one new lead with a better brief; if that fails too, treat it as BLOCKED |
 | No status line | Check `git log`, `git status` and the current branch. Task's commit is on the plan's branch → treat as DONE. Otherwise move its leftover files to a `wip/<plan>-task-<n>` branch, go back to the plan's branch and retry once. Second miss → BLOCKED |
 
